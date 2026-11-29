@@ -263,7 +263,7 @@
 
 \title{Introduction to Statistics}
 \author{Muhammad Kholif Addayyan}
-\date{2026-11-28}
+\date{2026-11-29}
 \begin{document}
 \frontmatter
 \maketitle
@@ -1875,9 +1875,1548 @@ Mahasiswa disarankan melengkapi pemahaman dengan merujuk pada:
 
 \bookmarksetup{startatroot}
 
-\chapter{Hypothesis Testing}\label{hypothesis-testing}
+\chapter{Praktikum: Konsep dan Uji
+Hipotesis}\label{praktikum-konsep-dan-uji-hipotesis}
 
-\section{Pendahuluan}\label{pendahuluan}
+Pengantar Statistika (SDT-1102)
+
+\hfill\break
+
+Muhammad Kholif Addayyan
+
+LinkedIn {\textbar{}} GitHub {\textbar{}} Email
+
+Menempuh pendidikan di bidang Sains Data di Institut Teknologi Sains
+Bandung (ITSB), dengan ketertarikan pada Data Science, Data Analytics,
+dan pengembangan solusi berbasis data. Memiliki semangat untuk terus
+belajar, bereksplorasi, dan mengembangkan kemampuan di dunia teknologi
+dan data.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\bookmarksetup{startatroot}
+
+\chapter{Logika Uji Hipotesis}\label{logika-uji-hipotesis}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pengadilan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Uji Hipotesis
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Praduga tak bersalah & H0 diasumsikan benar \\
+Tuduhan jaksa & H1 (klaim yang ingin dibuktikan) \\
+Bukti di persidangan & Data sampel dan statistik uji \\
+Standar ``tanpa keraguan yang wajar'' & Tingkat signifikansi alpha \\
+Putusan bersalah & Tolak H0 \\
+Putusan tidak terbukti bersalah & Gagal menolak H0 (bukan ``menerima
+H0'') \\
+Menghukum orang tak bersalah & Kesalahan Tipe I \\
+Membebaskan orang bersalah & Kesalahan Tipe II \\
+\end{longtable}
+}
+
+\section{Ilustrasi: Apakah Mesin Pengisi Masih
+Tepat?}\label{ilustrasi-apakah-mesin-pengisi-masih-tepat}
+
+Melanjutkan latihan Pertemuan 9: mesin kopi bubuk seharusnya mengisi
+rata-rata 250 gram dengan sigma = 6 gram. Sampel 36 kemasan menghasilkan
+rata-rata 247,6 gram. Apakah mesin perlu dikalibrasi, atau selisih 2,4
+gram itu sekadar kebetulan sampling?
+
+Jika mesin benar (mu = 250), maka menurut CLT rata-rata sampel
+berdistribusi normal dengan rata-rata 250 dan standard error 6/sqrt(36)
+= 1. Kita lihat seberapa jauh 247,6 dari distribusi tersebut.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mu0 }\OtherTok{\textless{}{-}} \DecValTok{250}
+\NormalTok{sigma }\OtherTok{\textless{}{-}} \DecValTok{6}
+\NormalTok{n }\OtherTok{\textless{}{-}} \DecValTok{36}
+\NormalTok{xbar }\OtherTok{\textless{}{-}} \FloatTok{247.6}
+\NormalTok{se }\OtherTok{\textless{}{-}}\NormalTok{ sigma }\SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(n)}
+
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{10}\NormalTok{)}
+\NormalTok{xbar\_jika\_H0 }\OtherTok{\textless{}{-}} \FunctionTok{replicate}\NormalTok{(}\DecValTok{100000}\NormalTok{, }\FunctionTok{mean}\NormalTok{(}\FunctionTok{rnorm}\NormalTok{(n, mu0, sigma)))}
+
+\FunctionTok{hist}\NormalTok{(xbar\_jika\_H0, }\AttributeTok{breaks =} \DecValTok{60}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#c6dbef"}\NormalTok{, }\AttributeTok{border =} \StringTok{"white"}\NormalTok{,}
+     \AttributeTok{freq =} \ConstantTok{FALSE}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Distribusi x{-}bar JIKA mesin bekerja benar (mu = 250)"}\NormalTok{,}
+     \AttributeTok{xlab =} \StringTok{"Rata{-}rata 36 kemasan (gram)"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =} \FunctionTok{c}\NormalTok{(xbar, }\DecValTok{2} \SpecialCharTok{*}\NormalTok{ mu0 }\SpecialCharTok{{-}}\NormalTok{ xbar),}
+       \AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-2_files/figure-pdf/ilustrasi-mesin-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{mean}\NormalTok{(}\FunctionTok{abs}\NormalTok{(xbar\_jika\_H0 }\SpecialCharTok{{-}}\NormalTok{ mu0) }\SpecialCharTok{\textgreater{}=} \FunctionTok{abs}\NormalTok{(xbar }\SpecialCharTok{{-}}\NormalTok{ mu0))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.01579
+\end{verbatim}
+
+Jika mesin benar, rata-rata yang meleset 2,4 gram atau lebih (ke arah
+mana pun) hanya terjadi sekitar 1,6\% dari waktu. Angka inilah yang
+disebut \emph{p-value}. Karena sangat jarang, kita punya alasan kuat
+untuk meragukan bahwa mesin bekerja benar.
+
+\bookmarksetup{startatroot}
+
+\chapter{Merumuskan Hipotesis}\label{merumuskan-hipotesis}
+
+\section{Hipotesis Nol dan
+Alternatif}\label{hipotesis-nol-dan-alternatif}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bagian
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hipotesis Nol (H0)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hipotesis Alternatif (H1 atau Ha)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Isi & ``Tidak ada efek, perbedaan, atau perubahan''; status quo & Klaim
+yang ingin dibuktikan peneliti \\
+Tanda & Selalu memuat kesamaan: =, \textless=, atau \textgreater= & !=,
+\textgreater, atau \textless{} \\
+Posisi dalam uji & Diasumsikan benar selama perhitungan & Diterima hanya
+jika bukti kuat \\
+\end{longtable}
+}
+
+\textbf{Aturan penting:} hipotesis selalu dinyatakan tentang parameter
+populasi (mu, p, sigma), bukan statistik sampel. Menulis H0: x-bar = 250
+adalah keliru, karena x-bar sudah kita ketahui.
+
+\section{Tiga Bentuk Hipotesis}\label{tiga-bentuk-hipotesis}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bentuk
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+H0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+H1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Daerah penolakan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contoh pertanyaan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Dua arah & mu = mu0 & mu != mu0 & Kedua ekor & Apakah rata-rata
+pengisian berbeda dari 250 g? \\
+Satu arah kanan & mu \textless= mu0 & mu \textgreater{} mu0 & Ekor kanan
+& Apakah rata-rata TSS melebihi baku mutu? \\
+Satu arah kiri & mu \textgreater= mu0 & mu \textless{} mu0 & Ekor kiri &
+Apakah umur baterai kurang dari klaim 20 jam? \\
+\end{longtable}
+}
+
+\section{Menerjemahkan Kalimat Menjadi
+Hipotesis}\label{menerjemahkan-kalimat-menjadi-hipotesis}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Kata kunci dalam klaim & Tanda di H1 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Berbeda, berubah, tidak sama & != \\
+Lebih dari, meningkat, melebihi, lebih baik & \textgreater{} \\
+Kurang dari, menurun, lebih rendah, lebih cepat (waktu) & \textless{} \\
+\end{longtable}
+}
+
+Tentukan arah sebelum melihat data. Memilih uji satu arah setelah
+melihat arah selisih pada data adalah kecurangan: p-value menjadi
+separuhnya secara tidak sah. Jika ragu, gunakan uji dua arah.
+
+\bookmarksetup{startatroot}
+
+\chapter{Komponen Uji Hipotesis}\label{komponen-uji-hipotesis}
+
+\section{Tingkat Signifikansi (alpha)}\label{tingkat-signifikansi-alpha}
+
+alpha adalah batas peluang kesalahan Tipe I yang bersedia kita tanggung
+-- peluang menolak H0 padahal H0 benar. Nilai yang umum: 0,05; 0,01;
+atau 0,10. alpha ditetapkan sebelum data dianalisis, berdasarkan
+seberapa mahal akibat kesalahan Tipe I.
+
+\section{Statistik Uji}\label{statistik-uji}
+
+Statistik uji mengukur seberapa jauh estimasi sampel dari nilai H0,
+dalam satuan standard error:
+
+{[} z = \frac{\bar{x}-\mu_0}{\sigma/\sqrt{n}} {]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{z\_hitung }\OtherTok{\textless{}{-}}\NormalTok{ (xbar }\SpecialCharTok{{-}}\NormalTok{ mu0) }\SpecialCharTok{/}\NormalTok{ se}
+\NormalTok{z\_hitung}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] -2.4
+\end{verbatim}
+
+Rata-rata sampel berada 2,4 standard error di bawah nilai yang diklaim.
+
+\section{Nilai Kritis dan Daerah
+Penolakan}\label{nilai-kritis-dan-daerah-penolakan}
+
+Nilai kritis adalah batas yang memisahkan daerah ``tidak mengejutkan''
+dan daerah penolakan, ditentukan oleh alpha dan arah uji.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{alpha }\OtherTok{\textless{}{-}} \FloatTok{0.05}
+\FunctionTok{c}\NormalTok{(}\AttributeTok{Dua\_arah =} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha }\SpecialCharTok{/} \DecValTok{2}\NormalTok{),}
+  \AttributeTok{Kanan =} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha),}
+  \AttributeTok{Kiri =} \FunctionTok{qnorm}\NormalTok{(alpha))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+ Dua_arah     Kanan      Kiri 
+ 1.959964  1.644854 -1.644854 
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{gambar\_daerah }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(arah, judul, }\AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{) \{}
+\NormalTok{  x }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\AttributeTok{length.out =} \DecValTok{400}\NormalTok{)}
+  \FunctionTok{plot}\NormalTok{(x, }\FunctionTok{dnorm}\NormalTok{(x), }\AttributeTok{type =} \StringTok{"l"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+       \AttributeTok{main =}\NormalTok{ judul, }\AttributeTok{xlab =} \StringTok{"z"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{""}\NormalTok{, }\AttributeTok{yaxt =} \StringTok{"n"}\NormalTok{)}
+
+\NormalTok{  arsir }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(a, b) \{}
+\NormalTok{    xs }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(a, b, }\AttributeTok{length.out =} \DecValTok{100}\NormalTok{)}
+    \FunctionTok{polygon}\NormalTok{(}\FunctionTok{c}\NormalTok{(a, xs, b), }\FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FunctionTok{dnorm}\NormalTok{(xs), }\DecValTok{0}\NormalTok{),}
+            \AttributeTok{col =} \FunctionTok{rgb}\NormalTok{(}\FloatTok{0.8}\NormalTok{, }\FloatTok{0.2}\NormalTok{, }\FloatTok{0.2}\NormalTok{, }\FloatTok{0.5}\NormalTok{), }\AttributeTok{border =} \ConstantTok{NA}\NormalTok{)}
+\NormalTok{  \}}
+
+  \ControlFlowTok{if}\NormalTok{ (arah }\SpecialCharTok{==} \StringTok{"dua"}\NormalTok{) \{}
+\NormalTok{    k }\OtherTok{\textless{}{-}} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha }\SpecialCharTok{/} \DecValTok{2}\NormalTok{)}
+    \FunctionTok{arsir}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, }\SpecialCharTok{{-}}\NormalTok{k)}
+    \FunctionTok{arsir}\NormalTok{(k, }\DecValTok{4}\NormalTok{)}
+\NormalTok{  \}}
+  \ControlFlowTok{if}\NormalTok{ (arah }\SpecialCharTok{==} \StringTok{"kanan"}\NormalTok{) \{}
+\NormalTok{    k }\OtherTok{\textless{}{-}} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha)}
+    \FunctionTok{arsir}\NormalTok{(k, }\DecValTok{4}\NormalTok{)}
+\NormalTok{  \}}
+  \ControlFlowTok{if}\NormalTok{ (arah }\SpecialCharTok{==} \StringTok{"kiri"}\NormalTok{) \{}
+\NormalTok{    k }\OtherTok{\textless{}{-}} \FunctionTok{qnorm}\NormalTok{(alpha)}
+    \FunctionTok{arsir}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, k)}
+\NormalTok{  \}}
+\NormalTok{\}}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{3}\NormalTok{))}
+\FunctionTok{gambar\_daerah}\NormalTok{(}\StringTok{"dua"}\NormalTok{, }\StringTok{"Dua arah (1,96)"}\NormalTok{)}
+\FunctionTok{gambar\_daerah}\NormalTok{(}\StringTok{"kanan"}\NormalTok{, }\StringTok{"Kanan (1,645)"}\NormalTok{)}
+\FunctionTok{gambar\_daerah}\NormalTok{(}\StringTok{"kiri"}\NormalTok{, }\StringTok{"Kiri ({-}1,645)"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-2_files/figure-pdf/gambar-daerah-penolakan-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+Daerah merah adalah daerah penolakan, luasnya alpha = 0,05. Pada uji dua
+arah, alpha dibagi dua ke kedua ekor.
+
+\section{P-Value}\label{p-value}
+
+\emph{P-value} adalah peluang memperoleh statistik uji seekstrem atau
+lebih ekstrem daripada yang teramati, dengan asumsi H0 benar.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Arah uji & P-value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Dua arah & 2 x P(Z \textgreater= abs(z)) \\
+Kanan & P(Z \textgreater= z) \\
+Kiri & P(Z \textless= z) \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_dua }\OtherTok{\textless{}{-}} \DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{abs}\NormalTok{(z\_hitung)))}
+\NormalTok{p\_dua}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.01639507
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{x }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\AttributeTok{length.out =} \DecValTok{400}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(x, }\FunctionTok{dnorm}\NormalTok{(x), }\AttributeTok{type =} \StringTok{"l"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+     \AttributeTok{xlab =} \StringTok{"z"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{""}\NormalTok{, }\AttributeTok{yaxt =} \StringTok{"n"}\NormalTok{,}
+     \AttributeTok{main =} \FunctionTok{paste0}\NormalTok{(}\StringTok{"P{-}value dua arah = luas kedua ekor = "}\NormalTok{,}
+                   \FunctionTok{round}\NormalTok{(p\_dua, }\DecValTok{4}\NormalTok{)))}
+
+\ControlFlowTok{for}\NormalTok{ (bts }\ControlFlowTok{in} \FunctionTok{list}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, }\SpecialCharTok{{-}}\FunctionTok{abs}\NormalTok{(z\_hitung)), }\FunctionTok{c}\NormalTok{(}\FunctionTok{abs}\NormalTok{(z\_hitung), }\DecValTok{4}\NormalTok{))) \{}
+\NormalTok{  xs }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(bts[}\DecValTok{1}\NormalTok{], bts[}\DecValTok{2}\NormalTok{], }\AttributeTok{length.out =} \DecValTok{100}\NormalTok{)}
+  \FunctionTok{polygon}\NormalTok{(}\FunctionTok{c}\NormalTok{(bts[}\DecValTok{1}\NormalTok{], xs, bts[}\DecValTok{2}\NormalTok{]),}
+          \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FunctionTok{dnorm}\NormalTok{(xs), }\DecValTok{0}\NormalTok{),}
+          \AttributeTok{col =} \FunctionTok{rgb}\NormalTok{(}\FloatTok{0.2}\NormalTok{, }\FloatTok{0.4}\NormalTok{, }\FloatTok{0.8}\NormalTok{, }\FloatTok{0.5}\NormalTok{), }\AttributeTok{border =} \ConstantTok{NA}\NormalTok{)}
+\NormalTok{\}}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =} \FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\FloatTok{1.96}\NormalTok{, }\FloatTok{1.96}\NormalTok{), }\AttributeTok{lty =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{)}
+\FunctionTok{text}\NormalTok{(z\_hitung, }\FloatTok{0.12}\NormalTok{, }\AttributeTok{labels =} \FunctionTok{paste0}\NormalTok{(}\StringTok{"z = "}\NormalTok{, z\_hitung), }\AttributeTok{pos =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-2_files/figure-pdf/gambar-p-value-1.pdf}}
+
+\section{Keputusan: Dua Pendekatan yang
+Setara}\label{keputusan-dua-pendekatan-yang-setara}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pendekatan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tolak H0 jika
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contoh mesin kopi
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Nilai kritis & Statistik uji jatuh di daerah penolakan & abs(z) = 2,4
+\textgreater{} 1,96, maka tolak \\
+P-value & p-value \textless= alpha & 0,0164 \textless= 0,05, maka
+tolak \\
+\end{longtable}
+}
+
+Kedua pendekatan selalu memberi keputusan yang sama. Pendekatan p-value
+lebih informatif karena menunjukkan seberapa kuat buktinya, bukan
+sekadar lolos atau tidak.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+P-value & Kekuatan bukti melawan H0 (pedoman kasar) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textgreater{} 0,10 & Lemah/tidak ada \\
+0,05--0,10 & Lemah--sedang \\
+0,01--0,05 & Cukup kuat \\
+\textless{} 0,01 & Sangat kuat \\
+\end{longtable}
+}
+
+``Gagal menolak H0'' tidak sama dengan ``H0 benar''. Sama seperti
+``tidak terbukti bersalah'' tidak berarti ``terbukti tidak bersalah''.
+Bisa jadi efeknya memang ada tetapi sampel kita terlalu kecil untuk
+mendeteksinya.
+
+\bookmarksetup{startatroot}
+
+\chapter{Prosedur Lima Langkah}\label{prosedur-lima-langkah}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Langkah
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Isi
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Rumuskan H0 dan H1 (tentukan arah) \\
+2 & Tetapkan alpha \\
+3 & Pilih uji yang sesuai, periksa asumsi, hitung statistik uji \\
+4 & Tentukan nilai kritis dan/atau p-value, ambil keputusan \\
+5 & Tulis kesimpulan dalam konteks masalah (bukan sekadar ``tolak
+H0'') \\
+\end{longtable}
+}
+
+Kita bungkus perhitungan uji z satu sampel dalam sebuah fungsi agar
+dapat dipakai ulang.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{uji\_z }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(xbar, mu0, sigma, n,}
+                  \AttributeTok{arah =} \FunctionTok{c}\NormalTok{(}\StringTok{"dua"}\NormalTok{, }\StringTok{"kanan"}\NormalTok{, }\StringTok{"kiri"}\NormalTok{),}
+                  \AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{) \{}
+\NormalTok{  arah }\OtherTok{\textless{}{-}} \FunctionTok{match.arg}\NormalTok{(arah)}
+\NormalTok{  z }\OtherTok{\textless{}{-}}\NormalTok{ (xbar }\SpecialCharTok{{-}}\NormalTok{ mu0) }\SpecialCharTok{/}\NormalTok{ (sigma }\SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(n))}
+
+\NormalTok{  p }\OtherTok{\textless{}{-}} \ControlFlowTok{switch}\NormalTok{(}
+\NormalTok{    arah,}
+    \AttributeTok{dua =} \DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{abs}\NormalTok{(z))),}
+    \AttributeTok{kanan =} \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(z),}
+    \AttributeTok{kiri =} \FunctionTok{pnorm}\NormalTok{(z)}
+\NormalTok{  )}
+
+\NormalTok{  kritis }\OtherTok{\textless{}{-}} \ControlFlowTok{switch}\NormalTok{(}
+\NormalTok{    arah,}
+    \AttributeTok{dua =} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha }\SpecialCharTok{/} \DecValTok{2}\NormalTok{),}
+    \AttributeTok{kanan =} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha),}
+    \AttributeTok{kiri =} \FunctionTok{qnorm}\NormalTok{(alpha)}
+\NormalTok{  )}
+
+  \FunctionTok{data.frame}\NormalTok{(}
+    \AttributeTok{z =} \FunctionTok{round}\NormalTok{(z, }\DecValTok{4}\NormalTok{),}
+    \AttributeTok{z\_kritis =} \FunctionTok{round}\NormalTok{(kritis, }\DecValTok{4}\NormalTok{),}
+    \AttributeTok{p\_value =} \FunctionTok{signif}\NormalTok{(p, }\DecValTok{4}\NormalTok{),}
+    \AttributeTok{keputusan =} \FunctionTok{ifelse}\NormalTok{(p }\SpecialCharTok{\textless{}=}\NormalTok{ alpha, }\StringTok{"Tolak H0"}\NormalTok{, }\StringTok{"Gagal menolak H0"}\NormalTok{)}
+\NormalTok{  )}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Contoh 1 (Dua Arah): Mesin Pengisi
+Kopi}\label{contoh-1-dua-arah-mesin-pengisi-kopi}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  H0: mu = 250 gram (mesin tepat); H1: mu != 250 gram (mesin perlu
+  dikalibrasi).
+\item
+  alpha = 0,05.
+\item
+  sigma diketahui (6 g), n = 36, uji z: z = (247,6 - 250)/1 = -2,4.
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{uji\_z}\NormalTok{(}\AttributeTok{xbar =} \FloatTok{247.6}\NormalTok{, }\AttributeTok{mu0 =} \DecValTok{250}\NormalTok{, }\AttributeTok{sigma =} \DecValTok{6}\NormalTok{,}
+      \AttributeTok{n =} \DecValTok{36}\NormalTok{, }\AttributeTok{arah =} \StringTok{"dua"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+     z z_kritis p_value keputusan
+1 -2.4     1.96  0.0164  Tolak H0
+\end{verbatim}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  abs(z) = 2,4 \textgreater{} 1,96 dan p-value sekitar 0,016 \textless{}
+  0,05, sehingga tolak H0.
+\item
+  \textbf{Kesimpulan:} pada taraf signifikansi 5\%, terdapat bukti yang
+  cukup bahwa rata-rata pengisian mesin berbeda dari 250 gram (data
+  menunjukkan cenderung kurang). Mesin sebaiknya diperiksa dan
+  dikalibrasi.
+\end{enumerate}
+
+\section{Contoh 2 (Satu Arah Kanan): Klaim Waktu
+Pengiriman}\label{contoh-2-satu-arah-kanan-klaim-waktu-pengiriman}
+
+Sebuah layanan logistik mengklaim rata-rata waktu pengirimannya paling
+lama 48 jam. Asosiasi konsumen curiga waktunya lebih lama. Data historis
+menunjukkan sigma = 10 jam. Sampel 50 pengiriman menghasilkan rata-rata
+50,1 jam.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  H0: mu \textless= 48 (klaim benar); H1: mu \textgreater{} 48 (klaim
+  tidak benar -- lebih lama).
+\item
+  alpha = 0,05.
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{uji\_z}\NormalTok{(}\AttributeTok{xbar =} \FloatTok{50.1}\NormalTok{, }\AttributeTok{mu0 =} \DecValTok{48}\NormalTok{, }\AttributeTok{sigma =} \DecValTok{10}\NormalTok{,}
+      \AttributeTok{n =} \DecValTok{50}\NormalTok{, }\AttributeTok{arah =} \StringTok{"kanan"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+       z z_kritis p_value        keputusan
+1 1.4849   1.6449 0.06878 Gagal menolak H0
+\end{verbatim}
+
+\textbf{Kesimpulan:} p-value sekitar 0,069 \textgreater{} 0,05, sehingga
+gagal menolak H0. Pada taraf 5\%, bukti belum cukup untuk menyatakan
+rata-rata waktu pengiriman melebihi 48 jam. Ini tidak membuktikan klaim
+perusahaan benar; dengan p-value 0,07, ada indikasi lemah yang layak
+ditindaklanjuti dengan sampel lebih besar.
+
+Perhatikan: jika asosiasi konsumen memakai uji dua arah, p-value-nya
+menjadi dua kali lipat (sekitar 0,14). Arah uji harus ditentukan dari
+pertanyaan penelitian sebelum melihat data.
+
+\bookmarksetup{startatroot}
+
+\chapter{Hubungan Uji Dua Arah dan Selang
+Kepercayaan}\label{hubungan-uji-dua-arah-dan-selang-kepercayaan}
+
+Uji dua arah dengan taraf alpha setara dengan memeriksa apakah mu0
+berada di dalam selang kepercayaan (1 - alpha) x 100\%:
+
+\begin{itemize}
+\tightlist
+\item
+  mu0 di luar CI 95\% setara dengan tolak H0 pada alpha = 0,05 (dua
+  arah).
+\item
+  mu0 di dalam CI 95\% setara dengan gagal menolak H0.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ci }\OtherTok{\textless{}{-}} \FloatTok{247.6} \SpecialCharTok{+} \FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{) }\SpecialCharTok{*} \FunctionTok{qnorm}\NormalTok{(}\FloatTok{0.975}\NormalTok{) }\SpecialCharTok{*} \DecValTok{6} \SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(}\DecValTok{36}\NormalTok{)}
+\FunctionTok{round}\NormalTok{(ci, }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 245.64 249.56
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DecValTok{250} \SpecialCharTok{\textgreater{}=}\NormalTok{ ci[}\DecValTok{1}\NormalTok{] }\SpecialCharTok{\&} \DecValTok{250} \SpecialCharTok{\textless{}=}\NormalTok{ ci[}\DecValTok{2}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] FALSE
+\end{verbatim}
+
+Selang kepercayaan lebih informatif: selain keputusan, ia menunjukkan
+rentang nilai mu yang masuk akal -- di sini rata-rata pengisian
+kemungkinan antara 245,6 dan 249,6 gram, sehingga kekurangannya
+kemungkinan antara 0,4 dan 4,4 gram per kemasan.
+
+\bookmarksetup{startatroot}
+
+\chapter{Kesalahan Tipe I, Tipe II, dan
+Power}\label{kesalahan-tipe-i-tipe-ii-dan-power}
+
+\section{Tabel Keputusan}\label{tabel-keputusan}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Keputusan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+H0 benar
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+H0 salah
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tolak H0 & Kesalahan Tipe I (false positive), peluang = alpha &
+Keputusan benar, peluang = power = 1 - beta \\
+Gagal menolak H0 & Keputusan benar, peluang = 1 - alpha & Kesalahan Tipe
+II (false negative), peluang = beta \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Konteks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kesalahan Tipe I
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kesalahan Tipe II
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Mesin pengisi (H0: mesin tepat) & Menghentikan produksi untuk kalibrasi
+padahal mesin baik & Mesin terus mengisi kurang; konsumen dirugikan \\
+Tes penyakit (H0: sehat) & Orang sehat didiagnosis sakit & Orang sakit
+tidak terdeteksi \\
+Filter spam (H0: bukan spam) & Email penting masuk folder spam & Spam
+lolos ke kotak masuk \\
+Uji A/B (H0: desain baru tidak lebih baik) & Meluncurkan desain yang
+sebenarnya tidak lebih baik & Melewatkan desain yang sebenarnya lebih
+baik \\
+\end{longtable}
+}
+
+\section{Simulasi: Kesalahan Tipe I Terjadi Sekitar alpha dari
+Waktu}\label{simulasi-kesalahan-tipe-i-terjadi-sekitar-alpha-dari-waktu}
+
+Jika mesin benar-benar tepat (mu = 250) dan kita menguji 10.000 sampel
+berbeda, berapa kali kita keliru menolak H0?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{101}\NormalTok{)}
+\NormalTok{p\_values\_H0 }\OtherTok{\textless{}{-}} \FunctionTok{replicate}\NormalTok{(}\DecValTok{10000}\NormalTok{, \{}
+\NormalTok{  x }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{36}\NormalTok{, }\AttributeTok{mean =} \DecValTok{250}\NormalTok{, }\AttributeTok{sd =} \DecValTok{6}\NormalTok{)}
+\NormalTok{  z }\OtherTok{\textless{}{-}}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(x) }\SpecialCharTok{{-}} \DecValTok{250}\NormalTok{) }\SpecialCharTok{/}\NormalTok{ (}\DecValTok{6} \SpecialCharTok{/} \DecValTok{6}\NormalTok{)}
+  \DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{abs}\NormalTok{(z)))}
+\NormalTok{\})}
+
+\FunctionTok{mean}\NormalTok{(p\_values\_H0 }\SpecialCharTok{\textless{}=} \FloatTok{0.05}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.0482
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{hist}\NormalTok{(p\_values\_H0, }\AttributeTok{breaks =} \DecValTok{20}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#c6dbef"}\NormalTok{,}
+     \AttributeTok{border =} \StringTok{"white"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Distribusi p{-}value ketika H0 BENAR: seragam"}\NormalTok{,}
+     \AttributeTok{xlab =} \StringTok{"p{-}value"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Frekuensi"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =} \FloatTok{0.05}\NormalTok{, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-2_files/figure-pdf/simulasi-tipe-satu-1.pdf}}
+
+Ketika H0 benar, p-value tersebar merata antara 0 dan 1; sekitar 5\% di
+antaranya jatuh di bawah 0,05 murni karena kebetulan. Itulah makna
+alpha.
+
+\section{Simulasi: Kesalahan Tipe II dan
+Power}\label{simulasi-kesalahan-tipe-ii-dan-power}
+
+Sekarang anggap mesin benar-benar mengisi rata-rata 248 gram (H0 salah).
+Seberapa sering uji kita mendeteksinya?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{power\_sim }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(mu\_benar, n, }\AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{, }\AttributeTok{B =} \DecValTok{5000}\NormalTok{) \{}
+  \FunctionTok{mean}\NormalTok{(}\FunctionTok{replicate}\NormalTok{(B, \{}
+\NormalTok{    z }\OtherTok{\textless{}{-}}\NormalTok{ (}\FunctionTok{mean}\NormalTok{(}\FunctionTok{rnorm}\NormalTok{(n, mu\_benar, }\DecValTok{6}\NormalTok{)) }\SpecialCharTok{{-}} \DecValTok{250}\NormalTok{) }\SpecialCharTok{/}\NormalTok{ (}\DecValTok{6} \SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(n))}
+    \DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{abs}\NormalTok{(z))) }\SpecialCharTok{\textless{}=}\NormalTok{ alpha}
+\NormalTok{  \}))}
+\NormalTok{\}}
+
+\NormalTok{power\_teori }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(mu\_benar, n, }\AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{) \{}
+\NormalTok{  k }\OtherTok{\textless{}{-}} \FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha }\SpecialCharTok{/} \DecValTok{2}\NormalTok{)}
+\NormalTok{  d }\OtherTok{\textless{}{-}}\NormalTok{ (mu\_benar }\SpecialCharTok{{-}} \DecValTok{250}\NormalTok{) }\SpecialCharTok{/}\NormalTok{ (}\DecValTok{6} \SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(n))}
+  \FunctionTok{pnorm}\NormalTok{(}\SpecialCharTok{{-}}\NormalTok{k }\SpecialCharTok{{-}}\NormalTok{ d) }\SpecialCharTok{+} \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(k }\SpecialCharTok{{-}}\NormalTok{ d)}
+\NormalTok{\}}
+
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{102}\NormalTok{)}
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{Power\_simulasi =} \FunctionTok{power\_sim}\NormalTok{(}\DecValTok{248}\NormalTok{, }\DecValTok{36}\NormalTok{),}
+  \AttributeTok{Power\_teori =} \FunctionTok{round}\NormalTok{(}\FunctionTok{power\_teori}\NormalTok{(}\DecValTok{248}\NormalTok{, }\DecValTok{36}\NormalTok{), }\DecValTok{4}\NormalTok{),}
+  \AttributeTok{Beta\_teori =} \FunctionTok{round}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{power\_teori}\NormalTok{(}\DecValTok{248}\NormalTok{, }\DecValTok{36}\NormalTok{), }\DecValTok{4}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Power_simulasi    Power_teori     Beta_teori 
+        0.5078         0.5160         0.4840 
+\end{verbatim}
+
+Dengan n = 36, uji hanya mendeteksi selisih 2 gram sekitar 52\% dari
+waktu; sekitar 48\% dari waktu mesin yang salah setel lolos (kesalahan
+Tipe II).
+
+\section{Kurva Power: Faktor yang
+Memengaruhi}\label{kurva-power-faktor-yang-memengaruhi}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mu\_seq }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\DecValTok{245}\NormalTok{, }\DecValTok{255}\NormalTok{, }\AttributeTok{by =} \FloatTok{0.05}\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(mu\_seq, }\FunctionTok{power\_teori}\NormalTok{(mu\_seq, }\DecValTok{36}\NormalTok{),}
+     \AttributeTok{type =} \StringTok{"l"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{,}
+     \AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+     \AttributeTok{xlab =} \StringTok{"Rata{-}rata pengisian sebenarnya (gram)"}\NormalTok{,}
+     \AttributeTok{ylab =} \StringTok{"Power = P(tolak H0)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Kurva Power Uji Dua Arah (H0: mu = 250)"}\NormalTok{)}
+
+\FunctionTok{lines}\NormalTok{(mu\_seq, }\FunctionTok{power\_teori}\NormalTok{(mu\_seq, }\DecValTok{100}\NormalTok{),}
+      \AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#DD8452"}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(mu\_seq, }\FunctionTok{power\_teori}\NormalTok{(mu\_seq, }\DecValTok{36}\NormalTok{, }\AttributeTok{alpha =} \FloatTok{0.01}\NormalTok{),}
+      \AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h =} \FunctionTok{c}\NormalTok{(}\FloatTok{0.05}\NormalTok{, }\FloatTok{0.8}\NormalTok{), }\AttributeTok{lty =} \DecValTok{3}\NormalTok{, }\AttributeTok{col =} \StringTok{"grey50"}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}\StringTok{"top"}\NormalTok{, }\AttributeTok{bty =} \StringTok{"n"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+       \AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{),}
+       \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#4C72B0"}\NormalTok{, }\StringTok{"\#DD8452"}\NormalTok{, }\StringTok{"\#4C72B0"}\NormalTok{),}
+       \AttributeTok{cex =} \FloatTok{0.8}\NormalTok{,}
+       \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"n = 36, alpha = 0,05"}\NormalTok{,}
+                  \StringTok{"n = 100, alpha = 0,05"}\NormalTok{,}
+                  \StringTok{"n = 36, alpha = 0,01"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-2_files/figure-pdf/kurva-power-1.pdf}}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Faktor & Jika dinaikkan & Power \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Besar efek sebenarnya (abs(mu - mu0)) & Selisih makin besar & Naik \\
+Ukuran sampel n & SE mengecil & Naik \\
+alpha & Daerah penolakan melebar & Naik (tetapi risiko Tipe I naik) \\
+Variabilitas sigma & SE membesar & Turun \\
+\end{longtable}
+}
+
+Tepat di mu = 250 (saat H0 benar), kurva menyentuh 0,05 = alpha.
+Trade-off: memperkecil alpha (garis putus-putus) mengurangi kesalahan
+Tipe I tetapi menurunkan power (menambah kesalahan Tipe II).
+Satu-satunya cara mengurangi keduanya sekaligus adalah memperbesar
+sampel.
+
+Konvensi yang umum dipakai: rancang studi agar power minimal 0,80 untuk
+efek terkecil yang dianggap penting.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{n\_power }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(delta, sigma, }\AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{, }\AttributeTok{power =} \FloatTok{0.80}\NormalTok{) \{}
+  \FunctionTok{ceiling}\NormalTok{(((}\FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha }\SpecialCharTok{/} \DecValTok{2}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{qnorm}\NormalTok{(power)) }\SpecialCharTok{*}
+\NormalTok{             sigma }\SpecialCharTok{/}\NormalTok{ delta)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+\NormalTok{\}}
+
+\FunctionTok{n\_power}\NormalTok{(}\AttributeTok{delta =} \DecValTok{2}\NormalTok{, }\AttributeTok{sigma =} \DecValTok{6}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 71
+\end{verbatim}
+
+\bookmarksetup{startatroot}
+
+\chapter{Menafsirkan Hasil Uji dengan
+Bijak}\label{menafsirkan-hasil-uji-dengan-bijak}
+
+\section{Signifikansi Statistik vs Signifikansi
+Praktis}\label{signifikansi-statistik-vs-signifikansi-praktis}
+
+Dengan sampel sangat besar, selisih yang sangat kecil pun menjadi
+``signifikan secara statistik''.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{hasil\_perbandingan }\OtherTok{\textless{}{-}} \FunctionTok{rbind}\NormalTok{(}
+  \StringTok{"n = 36"} \OtherTok{=} \FunctionTok{uji\_z}\NormalTok{(}\AttributeTok{xbar =} \FloatTok{249.8}\NormalTok{, }\AttributeTok{mu0 =} \DecValTok{250}\NormalTok{,}
+                   \AttributeTok{sigma =} \DecValTok{6}\NormalTok{, }\AttributeTok{n =} \DecValTok{36}\NormalTok{),}
+  \StringTok{"n = 100.000"} \OtherTok{=} \FunctionTok{uji\_z}\NormalTok{(}\AttributeTok{xbar =} \FloatTok{249.8}\NormalTok{, }\AttributeTok{mu0 =} \DecValTok{250}\NormalTok{,}
+                         \AttributeTok{sigma =} \DecValTok{6}\NormalTok{, }\AttributeTok{n =} \DecValTok{100000}\NormalTok{)}
+\NormalTok{)}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(hasil\_perbandingan,}
+             \AttributeTok{caption =} \StringTok{"Selisih 0,2 gram: tidak signifikan vs sangat signifikan"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lrrrl@{}}
+\caption{Selisih 0,2 gram: tidak signifikan vs sangat
+signifikan}\tabularnewline
+\toprule\noalign{}
+& z & z\_kritis & p\_value & keputusan \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& z & z\_kritis & p\_value & keputusan \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+n = 36 & -0.2000 & 1.96 & 0.8415 & Gagal menolak H0 \\
+n = 100.000 & -10.5409 & 1.96 & 0.0000 & Tolak H0 \\
+\end{longtable}
+
+Selisih 0,2 gram per kemasan (0,08\%) kemungkinan tidak penting secara
+praktis, meskipun signifikan secara statistik pada n = 100.000. Karena
+itu, selalu laporkan besar efek (selisih dan selang kepercayaannya),
+bukan hanya p-value.
+
+\section{Miskonsepsi tentang P-Value}\label{miskonsepsi-tentang-p-value}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pernyataan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Benar/Salah
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Penjelasan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+``p = 0,016 berarti peluang H0 benar adalah 1,6\%.'' & Salah & P-value
+dihitung dengan asumsi H0 benar; ia bukan peluang H0 benar \\
+``p = 0,016 berarti peluang hasil ini terjadi karena kebetulan adalah
+1,6\%.'' & Salah & Sama dengan di atas, dengan kata-kata berbeda \\
+``p \textgreater{} 0,05 membuktikan tidak ada efek.'' & Salah & Bisa
+jadi power rendah (sampel kecil) \\
+``p yang lebih kecil berarti efeknya lebih besar.'' & Salah & P-value
+dipengaruhi besar efek dan ukuran sampel \\
+``p = 0,049 dan p = 0,051 memberi bukti yang sangat berbeda.'' & Salah &
+Keduanya menunjukkan kekuatan bukti yang hampir sama \\
+``Jika H0 benar, p-value kurang dari 0,05 terjadi sekitar 5\% dari
+waktu.'' & Benar & Inilah makna alpha \\
+\end{longtable}
+}
+
+\section{Bahaya Uji Berganda
+(P-Hacking)}\label{bahaya-uji-berganda-p-hacking}
+
+Jika kita menguji banyak hipotesis sekaligus -- atau mencoba banyak cara
+analisis sampai ada yang ``signifikan'' -- peluang setidaknya satu
+kesalahan Tipe I melonjak.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{k }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{5}\NormalTok{, }\DecValTok{10}\NormalTok{, }\DecValTok{20}\NormalTok{, }\DecValTok{50}\NormalTok{)}
+\FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{Banyak\_uji =}\NormalTok{ k,}
+  \AttributeTok{P\_minimal\_satu\_false\_positive =}
+    \FunctionTok{round}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FloatTok{0.05}\NormalTok{)}\SpecialCharTok{\^{}}\NormalTok{k, }\DecValTok{3}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  Banyak_uji P_minimal_satu_false_positive
+1          1                         0.050
+2          5                         0.226
+3         10                         0.401
+4         20                         0.642
+5         50                         0.923
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{103}\NormalTok{)}
+\CommentTok{\# 20 "fitur" acak tanpa hubungan apa pun dengan target, masing{-}masing diuji}
+\NormalTok{p20 }\OtherTok{\textless{}{-}} \FunctionTok{replicate}\NormalTok{(}\DecValTok{20}\NormalTok{, \{}
+\NormalTok{  x }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{30}\NormalTok{, }\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{)}
+  \DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{abs}\NormalTok{(}\FunctionTok{mean}\NormalTok{(x) }\SpecialCharTok{/}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(}\DecValTok{30}\NormalTok{)))))}
+\NormalTok{\})}
+
+\FunctionTok{sum}\NormalTok{(p20 }\SpecialCharTok{\textless{}=} \FloatTok{0.05}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{sum}\NormalTok{(p20 }\SpecialCharTok{\textless{}=} \FloatTok{0.05} \SpecialCharTok{/} \DecValTok{20}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{p.adjust}\NormalTok{(}\FunctionTok{sort}\NormalTok{(p20)[}\DecValTok{1}\SpecialCharTok{:}\DecValTok{3}\NormalTok{], }\AttributeTok{method =} \StringTok{"bonferroni"}\NormalTok{, }\AttributeTok{n =} \DecValTok{20}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.766256 1.000000 1.000000
+\end{verbatim}
+
+Dengan 20 uji independen, peluang setidaknya satu hasil ``signifikan''
+padahal semua H0 benar adalah sekitar 64\%. Solusi sederhana adalah
+koreksi Bonferroni: pakai alpha/k untuk setiap uji (misalnya 0,05/20 =
+0,0025), atau tetapkan satu hipotesis utama sebelum melihat data.
+
+\bookmarksetup{startatroot}
+
+\chapter{Studi Kasus Komprehensif: Kepatuhan Baku Mutu
+TSS}\label{studi-kasus-komprehensif-kepatuhan-baku-mutu-tss}
+
+Konteks: sebuah perusahaan membuang air olahan ke sungai dengan baku
+mutu TSS (misalnya) 50 mg/L untuk rata-rata bulanan. Regulator mengambil
+30 sampel acak dalam sebulan. Dari pemantauan panjang, simpangan baku
+pengukuran diketahui sigma = 12 mg/L.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{2026}\NormalTok{)}
+\NormalTok{tss }\OtherTok{\textless{}{-}} \FunctionTok{round}\NormalTok{(}\FunctionTok{rnorm}\NormalTok{(}\DecValTok{30}\NormalTok{, }\AttributeTok{mean =} \DecValTok{54}\NormalTok{, }\AttributeTok{sd =} \DecValTok{12}\NormalTok{), }\DecValTok{1}\NormalTok{)}
+\FunctionTok{round}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\AttributeTok{n =} \FunctionTok{length}\NormalTok{(tss), }\AttributeTok{Mean =} \FunctionTok{mean}\NormalTok{(tss),}
+        \AttributeTok{SD =} \FunctionTok{sd}\NormalTok{(tss), }\AttributeTok{Median =} \FunctionTok{median}\NormalTok{(tss)), }\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+     n   Mean     SD Median 
+ 30.00  53.13  13.15  52.50 
+\end{verbatim}
+
+\section{Langkah 1: Merumuskan Hipotesis -- Siapa yang Menanggung Beban
+Pembuktian?}\label{langkah-1-merumuskan-hipotesis-siapa-yang-menanggung-beban-pembuktian}
+
+Ada dua cara merumuskan hipotesis, dan pilihannya bukan sekadar teknis:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Rumusan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+H0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+H1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Artinya
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A (praduga patuh) & mu \textless= 50 & mu \textgreater{} 50 & Perusahaan
+dianggap patuh sampai ada bukti kuat melanggar \\
+B (praduga melanggar) & mu \textgreater= 50 & mu \textless{} 50 &
+Perusahaan harus membuktikan dirinya patuh \\
+\end{longtable}
+}
+
+\section{Langkah 2--4: Menjalankan Kedua
+Rumusan}\label{langkah-24-menjalankan-kedua-rumusan}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{hasil\_tss }\OtherTok{\textless{}{-}} \FunctionTok{rbind}\NormalTok{(}
+  \StringTok{"A: H1 mu \textgreater{} 50 (melanggar)"} \OtherTok{=}
+    \FunctionTok{uji\_z}\NormalTok{(}\FunctionTok{mean}\NormalTok{(tss), }\DecValTok{50}\NormalTok{, }\AttributeTok{sigma =} \DecValTok{12}\NormalTok{, }\AttributeTok{n =} \DecValTok{30}\NormalTok{, }\AttributeTok{arah =} \StringTok{"kanan"}\NormalTok{),}
+  \StringTok{"B: H1 mu \textless{} 50 (patuh)"} \OtherTok{=}
+    \FunctionTok{uji\_z}\NormalTok{(}\FunctionTok{mean}\NormalTok{(tss), }\DecValTok{50}\NormalTok{, }\AttributeTok{sigma =} \DecValTok{12}\NormalTok{, }\AttributeTok{n =} \DecValTok{30}\NormalTok{, }\AttributeTok{arah =} \StringTok{"kiri"}\NormalTok{)}
+\NormalTok{)}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(hasil\_tss,}
+             \AttributeTok{caption =} \StringTok{"Data yang sama, dua rumusan hipotesis"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3881}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1045}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1343}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1194}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2537}}@{}}
+\caption{Data yang sama, dua rumusan hipotesis}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+z
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+z\_kritis
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+p\_value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+keputusan
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+z
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+z\_kritis
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+p\_value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+keputusan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A: H1 mu \textgreater{} 50 (melanggar) & 1.4286 & 1.6449 & 0.07655 &
+Gagal menolak H0 \\
+B: H1 mu \textless{} 50 (patuh) & 1.4286 & -1.6449 & 0.92340 & Gagal
+menolak H0 \\
+\end{longtable}
+
+\section{Langkah 5: Konsekuensi
+Kesalahan}\label{langkah-5-konsekuensi-kesalahan}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Rumusan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kesalahan Tipe I
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kesalahan Tipe II
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A & Perusahaan patuh dinyatakan melanggar (sanksi tidak adil) &
+Pelanggaran lolos (lingkungan dirugikan) \\
+B & Perusahaan melanggar dinyatakan patuh (lingkungan dirugikan) &
+Perusahaan patuh gagal membuktikan kepatuhannya \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Power rumusan A untuk mendeteksi pelanggaran nyata sebesar 5 mg/L (mu = 55)}
+\NormalTok{power\_kanan }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(mu\_benar, mu0, sigma, n, }\AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{) \{}
+  \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{qnorm}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}}\NormalTok{ alpha) }\SpecialCharTok{{-}}
+\NormalTok{             (mu\_benar }\SpecialCharTok{{-}}\NormalTok{ mu0) }\SpecialCharTok{/}\NormalTok{ (sigma }\SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(n)))}
+\NormalTok{\}}
+
+\FunctionTok{round}\NormalTok{(}\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{Power\_n30 =} \FunctionTok{power\_kanan}\NormalTok{(}\DecValTok{55}\NormalTok{, }\DecValTok{50}\NormalTok{, }\DecValTok{12}\NormalTok{, }\DecValTok{30}\NormalTok{),}
+  \AttributeTok{Power\_n60 =} \FunctionTok{power\_kanan}\NormalTok{(}\DecValTok{55}\NormalTok{, }\DecValTok{50}\NormalTok{, }\DecValTok{12}\NormalTok{, }\DecValTok{60}\NormalTok{)}
+\NormalTok{), }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Power_n30 Power_n60 
+    0.738     0.943 
+\end{verbatim}
+
+\section{Pertanyaan Diskusi dan
+Jawaban}\label{pertanyaan-diskusi-dan-jawaban-1}
+
+\textbf{1. Apa kesimpulan rumusan A?}
+
+P-value = 0,0766. Pada taraf 5\% bukti belum cukup untuk menyatakan
+rata-rata TSS melebihi 50 mg/L, meskipun rata-rata sampel di atas baku
+mutu.
+
+\textbf{2. Mengapa rumusan B lebih ``protektif'' terhadap lingkungan?}
+
+Pada rumusan B, kesalahan yang dikendalikan ketat (alpha = 5\%) adalah
+menyatakan patuh padahal melanggar. Beban pembuktian ada pada
+perusahaan: rata-rata sampel harus cukup jauh di bawah 50 mg/L agar
+dinyatakan patuh. Pada data ini, rumusan B jelas gagal membuktikan
+kepatuhan.
+
+\textbf{3. Mengapa power penting bagi regulator?}
+
+Dengan rumusan A dan n = 30, pelanggaran nyata sebesar 5 mg/L hanya
+terdeteksi sekitar 74\% dari waktu. Sisanya lolos. Menambah sampel
+menjadi 60 menaikkan power menjadi sekitar 94\%. Keputusan jumlah sampel
+pemantauan adalah keputusan tentang seberapa sering pelanggaran boleh
+lolos.
+
+\textbf{4. Apa pelajaran umumnya?}
+
+Rumusan H0 menentukan siapa yang diuntungkan oleh keraguan. Pilihan itu
+harus didasarkan pada konsekuensi kesalahan di dunia nyata, ditetapkan
+sebelum data dilihat, dan dilaporkan secara terbuka.
+
+\bookmarksetup{startatroot}
+
+\chapter{Latihan Mandiri}\label{latihan-mandiri-1}
+
+\section{Latihan Utama: Umur Baterai
+Ponsel}\label{latihan-utama-umur-baterai-ponsel}
+
+Konteks: produsen mengklaim baterai ponselnya bertahan rata-rata 20 jam
+pemakaian normal. Lembaga konsumen menguji 40 unit. Dari spesifikasi
+pengujian standar, sigma = 2,5 jam.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{3}\NormalTok{)}
+\NormalTok{umur }\OtherTok{\textless{}{-}} \FunctionTok{round}\NormalTok{(}\FunctionTok{rnorm}\NormalTok{(}\DecValTok{40}\NormalTok{, }\AttributeTok{mean =} \FloatTok{19.3}\NormalTok{, }\AttributeTok{sd =} \FloatTok{2.5}\NormalTok{), }\DecValTok{1}\NormalTok{)}
+\FunctionTok{round}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\AttributeTok{n =} \FunctionTok{length}\NormalTok{(umur), }\AttributeTok{Mean =} \FunctionTok{mean}\NormalTok{(umur), }\AttributeTok{SD =} \FunctionTok{sd}\NormalTok{(umur)), }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+     n   Mean     SD 
+40.000 19.160  2.086 
+\end{verbatim}
+
+\subsection{Tugas 1: Rumuskan
+hipotesis}\label{tugas-1-rumuskan-hipotesis}
+
+Lembaga konsumen curiga umur baterai kurang dari yang diklaim.
+
+\textbf{Jawaban:} H0: mu \textgreater= 20 jam (klaim benar); H1: mu
+\textless{} 20 jam (klaim berlebihan). Uji satu arah kiri.
+
+\subsection{Tugas 2: Hitung statistik uji, nilai kritis, dan p-value
+(alpha =
+0,05)}\label{tugas-2-hitung-statistik-uji-nilai-kritis-dan-p-value-alpha-005}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{hasil\_lat }\OtherTok{\textless{}{-}} \FunctionTok{uji\_z}\NormalTok{(}\FunctionTok{mean}\NormalTok{(umur), }\AttributeTok{mu0 =} \DecValTok{20}\NormalTok{, }\AttributeTok{sigma =} \FloatTok{2.5}\NormalTok{,}
+                   \AttributeTok{n =} \DecValTok{40}\NormalTok{, }\AttributeTok{arah =} \StringTok{"kiri"}\NormalTok{)}
+\NormalTok{hasil\_lat}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+        z z_kritis p_value keputusan
+1 -2.1251  -1.6449 0.01679  Tolak H0
+\end{verbatim}
+
+\subsection{Tugas 3: Ambil keputusan dan tuliskan kesimpulan dalam
+konteks}\label{tugas-3-ambil-keputusan-dan-tuliskan-kesimpulan-dalam-konteks}
+
+\textbf{Jawaban:} statistik uji z = -2,1251 dengan p-value 0,01679.
+Karena p-value kurang dari 0,05, H0 ditolak: terdapat bukti yang cukup
+bahwa rata-rata umur baterai kurang dari 20 jam seperti yang diklaim.
+
+\subsection{Tugas 4: Bagaimana keputusannya jika alpha =
+0,01?}\label{tugas-4-bagaimana-keputusannya-jika-alpha-001}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{uji\_z}\NormalTok{(}\FunctionTok{mean}\NormalTok{(umur), }\AttributeTok{mu0 =} \DecValTok{20}\NormalTok{, }\AttributeTok{sigma =} \FloatTok{2.5}\NormalTok{,}
+      \AttributeTok{n =} \DecValTok{40}\NormalTok{, }\AttributeTok{arah =} \StringTok{"kiri"}\NormalTok{, }\AttributeTok{alpha =} \FloatTok{0.01}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+        z z_kritis p_value        keputusan
+1 -2.1251  -2.3263 0.01679 Gagal menolak H0
+\end{verbatim}
+
+\textbf{Jawaban:} pada alpha = 0,01 nilai kritisnya -2,326, sehingga
+keputusannya menjadi gagal menolak H0. Keputusan dapat berubah menurut
+alpha -- itulah sebabnya alpha harus ditetapkan sebelum melihat data,
+dan p-value sebaiknya dilaporkan apa adanya agar pembaca dapat menilai
+sendiri kekuatan buktinya.
+
+\subsection{Tugas 5: Jelaskan kesalahan Tipe I dan II dalam konteks
+ini}\label{tugas-5-jelaskan-kesalahan-tipe-i-dan-ii-dalam-konteks-ini}
+
+\textbf{Jawaban:} Tipe I -- lembaga menyatakan klaim produsen berlebihan
+padahal baterai sebenarnya bertahan rata-rata 20 jam (merugikan reputasi
+produsen). Tipe II -- lembaga menyatakan tidak ada bukti klaim
+berlebihan padahal baterai sebenarnya bertahan kurang dari 20 jam
+(merugikan konsumen).
+
+\subsection{Tugas 6 (Tantangan): Power dan ukuran
+sampel}\label{tugas-6-tantangan-power-dan-ukuran-sampel}
+
+Hitung power uji ini untuk mendeteksi umur sebenarnya 19 jam, lalu
+tentukan n agar power-nya 90\%.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{power\_kiri }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(mu\_benar, mu0, sigma, n, }\AttributeTok{alpha =} \FloatTok{0.05}\NormalTok{) \{}
+  \FunctionTok{pnorm}\NormalTok{(}\FunctionTok{qnorm}\NormalTok{(alpha) }\SpecialCharTok{{-}}
+\NormalTok{          (mu\_benar }\SpecialCharTok{{-}}\NormalTok{ mu0) }\SpecialCharTok{/}\NormalTok{ (sigma }\SpecialCharTok{/} \FunctionTok{sqrt}\NormalTok{(n)))}
+\NormalTok{\}}
+
+\FunctionTok{round}\NormalTok{(}\FunctionTok{power\_kiri}\NormalTok{(}\DecValTok{19}\NormalTok{, }\DecValTok{20}\NormalTok{, }\FloatTok{2.5}\NormalTok{, }\DecValTok{40}\NormalTok{), }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.812
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ceiling}\NormalTok{(((}\FunctionTok{qnorm}\NormalTok{(}\FloatTok{0.95}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{qnorm}\NormalTok{(}\FloatTok{0.90}\NormalTok{)) }\SpecialCharTok{*} \FloatTok{2.5} \SpecialCharTok{/} \DecValTok{1}\NormalTok{)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 54
+\end{verbatim}
+
+\textbf{Jawaban:} dengan 40 unit, selisih 1 jam terdeteksi sekitar 81\%
+dari waktu. Untuk power 90\% dibutuhkan sekitar 54 unit.
+
+\section{Latihan Tambahan
+(Self-Check)}\label{latihan-tambahan-self-check-1}
+
+Kerjakan soal-soal berikut secara mandiri sebelum melihat kunci jawaban
+pada komentar kode.
+
+\textbf{Soal A.} Tuliskan H0 dan H1:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Apakah rata-rata waktu respons server berubah dari 200 ms setelah
+  pembaruan?
+\item
+  Apakah pelatihan menaikkan rata-rata skor tes di atas 70?
+\item
+  Apakah rata-rata kadar gula minuman kurang dari 10 g seperti label?
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Kunci jawaban:}
+\CommentTok{\# (1) H0: mu = 200 vs H1: mu != 200 (dua arah)}
+\CommentTok{\# (2) H0: mu \textless{}= 70 vs H1: mu \textgreater{} 70 (kanan)}
+\CommentTok{\# (3) Jika pemeriksa ingin membuktikan label benar:}
+\CommentTok{\#     H0: mu \textgreater{}= 10 vs H1: mu \textless{} 10 (kiri).}
+\CommentTok{\#     Jika pemeriksa curiga kadar gula melebihi label:}
+\CommentTok{\#     H0: mu \textless{}= 10 vs H1: mu \textgreater{} 10 (kanan).}
+\CommentTok{\#     Rumusan bergantung pada klaim yang ingin dibuktikan.}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Soal B.} Uji dua arah menghasilkan z = 1,80. Hitung p-value dan
+keputusan pada alpha = 0,05 dan 0,10. Bagaimana jika ujinya satu arah
+kanan?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Kunci jawaban:}
+\DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FloatTok{1.80}\NormalTok{))  }\CommentTok{\# 0.0719 {-}\textgreater{} gagal tolak (0.05), tolak (0.10)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.07186064
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pnorm}\NormalTok{(}\FloatTok{1.80}\NormalTok{)        }\CommentTok{\# 0.0359 {-}\textgreater{} tolak pada 0.05 jika arah kanan}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.03593032
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+                         \CommentTok{\# ditetapkan SEBELUM melihat data}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Soal C.} Seorang analis melaporkan: ``p-value = 0,23, jadi
+terbukti kampanye iklan tidak berpengaruh terhadap penjualan.'' Kritik
+pernyataan ini.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Kunci jawaban:}
+\CommentTok{\# "Gagal menolak H0" bukan bukti H0 benar. P{-}value 0,23 hanya berarti data}
+\CommentTok{\# tidak memberi bukti yang cukup untuk menyatakan ada pengaruh.}
+\CommentTok{\# Mungkin pengaruhnya kecil dan power uji rendah (sampel kecil).}
+\CommentTok{\# Laporkan selang kepercayaan besar efek untuk melihat rentang pengaruh}
+\CommentTok{\# yang masih masuk akal.}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Soal D.} Sebuah tim menguji 15 variasi warna tombol terhadap
+warna lama, masing-masing dengan alpha = 0,05, dan melaporkan satu
+variasi yang ``signifikan'' (p = 0,03). Berapa peluang setidaknya satu
+hasil signifikan jika sebenarnya tidak ada variasi yang lebih baik?
+Apakah temuan itu meyakinkan dengan koreksi Bonferroni?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Kunci jawaban:}
+\DecValTok{1} \SpecialCharTok{{-}} \FloatTok{0.95}\SpecialCharTok{\^{}}\DecValTok{15}  \CommentTok{\# sekitar 0.537 {-}\textgreater{} lebih dari separuh kemungkinan ada temuan palsu}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.5367088
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FloatTok{0.05} \SpecialCharTok{/} \DecValTok{15}    \CommentTok{\# batas Bonferroni = 0.0033; p = 0.03 \textgreater{} 0.0033,}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.003333333
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+             \CommentTok{\# TIDAK signifikan setelah koreksi}
+\end{Highlighting}
+\end{Shaded}
+
+\bookmarksetup{startatroot}
+
+\chapter{Kesalahan Umum dalam Uji
+Hipotesis}\label{kesalahan-umum-dalam-uji-hipotesis}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Menulis hipotesis tentang statistik sampel (H0: x-bar = 250) --
+  hipotesis selalu tentang parameter.
+\item
+  Menaruh kesamaan di H1 -- tanda =, \textless=, \textgreater= selalu
+  berada di H0.
+\item
+  Memilih arah uji setelah melihat data -- p-value menjadi tidak sah.
+\item
+  ``Menerima H0'' -- yang benar adalah ``gagal menolak H0''; ketiadaan
+  bukti bukan bukti ketiadaan.
+\item
+  Menafsirkan p-value sebagai peluang H0 benar.
+\item
+  Menyamakan signifikansi statistik dengan kepentingan praktis -- selalu
+  laporkan besar efek dan CI.
+\item
+  Menetapkan alpha setelah melihat p-value agar hasilnya ``signifikan''.
+\item
+  Menguji banyak hipotesis tanpa koreksi -- peluang false positive
+  melonjak.
+\item
+  Mengabaikan power -- studi dengan sampel kecil sering gagal mendeteksi
+  efek nyata, lalu disimpulkan ``tidak ada efek''.
+\item
+  Hanya menulis ``tolak H0'' tanpa kesimpulan dalam konteks -- pembaca
+  perlu tahu artinya bagi masalah nyata.
+\item
+  Mengabaikan konsekuensi dunia nyata saat merumuskan H0 -- rumusan
+  menentukan siapa yang diuntungkan oleh keraguan.
+\end{enumerate}
+
+\bookmarksetup{startatroot}
+
+\chapter{Cheat Sheet: Fungsi R yang
+Digunakan}\label{cheat-sheet-fungsi-r-yang-digunakan-1}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Fungsi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kegunaan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{qnorm(1\ -\ alpha/2)}, \texttt{qnorm(1\ -\ alpha)},
+\texttt{qnorm(alpha)} & Nilai kritis z dua arah, kanan, kiri \\
+\texttt{pnorm(z)} & P(Z \textless= z); dasar p-value \\
+\texttt{2\ *\ (1\ -\ pnorm(abs(z)))} & P-value dua arah \\
+\texttt{1\ -\ pnorm(z)} / \texttt{pnorm(z)} & P-value satu arah kanan /
+kiri \\
+\texttt{dnorm(x)} & Kurva normal untuk menggambar daerah penolakan \\
+\texttt{polygon()} & Mengarsir daerah di bawah kurva \\
+\texttt{match.arg()}, \texttt{switch()} & Memilih arah uji dalam fungsi
+buatan \\
+\texttt{replicate(B,\ ...)} & Simulasi kesalahan Tipe I dan power \\
+\texttt{p.adjust(p,\ method\ =\ "bonferroni")} & Koreksi uji berganda \\
+\texttt{ceiling()} & Membulatkan ukuran sampel ke atas \\
+\texttt{ifelse(p\ \textless{}=\ alpha,\ ...)} & Menuliskan keputusan
+otomatis \\
+\end{longtable}
+}
+
+\bookmarksetup{startatroot}
+
+\chapter{Glosarium Istilah}\label{glosarium-istilah-1}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Istilah
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definisi Singkat
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Hipotesis & Pernyataan tentang parameter populasi \\
+Hipotesis Nol (H0) & Pernyataan ``tidak ada efek/perbedaan'';
+diasumsikan benar selama uji \\
+Hipotesis Alternatif (H1) & Klaim yang ingin dibuktikan; diterima bila
+bukti kuat \\
+Uji Dua Arah / Satu Arah & Uji dengan daerah penolakan di kedua ekor /
+satu ekor \\
+Tingkat Signifikansi (alpha) & Batas peluang kesalahan Tipe I \\
+Statistik Uji & Ukuran jarak estimasi dari nilai H0 dalam satuan SE \\
+Nilai Kritis & Batas daerah penolakan \\
+Daerah Penolakan & Rentang nilai statistik uji yang membuat H0
+ditolak \\
+P-Value & Peluang hasil seekstrem atau lebih ekstrem dari yang teramati,
+jika H0 benar \\
+Tolak H0 & Keputusan bahwa data memberi bukti cukup melawan H0 \\
+Gagal Menolak H0 & Keputusan bahwa bukti belum cukup; bukan pembuktian
+H0 \\
+Kesalahan Tipe I & Menolak H0 yang benar (false positive) \\
+Kesalahan Tipe II & Gagal menolak H0 yang salah (false negative) \\
+beta & Peluang kesalahan Tipe II \\
+Power & 1 - beta; peluang mendeteksi efek yang benar-benar ada \\
+Besar Efek & Ukuran seberapa besar perbedaan/efek, terlepas dari ukuran
+sampel \\
+Signifikansi Praktis & Apakah besar efek cukup penting di dunia nyata \\
+Uji Berganda & Melakukan banyak uji sekaligus sehingga peluang false
+positive naik \\
+Koreksi Bonferroni & Memakai alpha/k untuk setiap dari k uji \\
+\end{longtable}
+}
+
+\bookmarksetup{startatroot}
+
+\chapter{Rangkuman dan Kesimpulan}\label{rangkuman-dan-kesimpulan-1}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Logika uji hipotesis sama dengan pengadilan: asumsikan H0 benar, lalu
+  nilai seberapa mengejutkan data; tolak H0 hanya jika bukti kuat.
+\item
+  Hipotesis dinyatakan tentang parameter; H0 selalu memuat kesamaan;
+  arah uji ditentukan dari pertanyaan penelitian sebelum melihat data.
+\item
+  Statistik uji mengukur jarak estimasi dari H0 dalam satuan SE.
+  Keputusan dapat diambil dengan nilai kritis atau p-value -- keduanya
+  setara.
+\item
+  P-value adalah peluang hasil seekstrem ini jika H0 benar -- bukan
+  peluang H0 benar.
+\item
+  Kesalahan Tipe I (alpha) dan Tipe II (beta) saling tarik-menarik;
+  hanya sampel lebih besar yang dapat mengurangi keduanya sekaligus.
+  Rancang studi dengan power memadai.
+\item
+  Signifikan secara statistik belum tentu penting secara praktis;
+  laporkan besar efek dan selang kepercayaan, dan waspadai uji berganda.
+\end{enumerate}
+
+\textbf{Jembatan ke sesi berikutnya:} hari ini kita memakai uji z dengan
+sigma diketahui sebagai kendaraan untuk memahami konsep. Pertemuan 11
+membahas situasi yang jauh lebih sering dijumpai -- sigma tidak
+diketahui -- dengan uji t satu sampel, dua sampel independen, dan
+berpasangan, beserta uji z dua sampel.
+
+\bookmarksetup{startatroot}
+
+\chapter{Referensi Pendukung}\label{referensi-pendukung-1}
+
+Materi ini merangkum konsep dasar uji hipotesis (\emph{fundamentals of
+hypothesis testing}) yang umum dibahas pada buku teks pengantar
+statistika bisnis/data science. Mahasiswa disarankan melengkapi
+pemahaman dengan merujuk pada:
+
+\begin{itemize}
+\tightlist
+\item
+  Modul/slide perkuliahan ``Introduction to Statistics (SDT-1102)'' --
+  Pertemuan 10: Konsep dan Uji Hipotesis.
+\item
+  Wasserstein, R. L., \& Lazar, N. A. (2016). \emph{The ASA Statement on
+  p-Values: Context, Process, and Purpose}. The American Statistician,
+  70(2), 129--133.
+\item
+  Buku teks pengantar statistika pada bab \emph{Fundamentals of
+  Hypothesis Testing: One-Sample Tests}.
+\item
+  Dokumentasi resmi R: \texttt{?pnorm}, \texttt{?qnorm},
+  \texttt{?p.adjust}, \texttt{?polygon} (dapat diakses langsung di
+  R/RStudio).
+\end{itemize}
 
 \bookmarksetup{startatroot}
 

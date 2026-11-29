@@ -232,11 +232,251 @@
   {
     "objectID": "chapters/bab-2.html",
     "href": "chapters/bab-2.html",
-    "title": "2  Hypothesis Testing",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
     "section": "",
-    "text": "2.1 Pendahuluan",
+    "text": "3 Logika Uji Hipotesis",
     "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Hypothesis Testing</span>"
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#ilustrasi-apakah-mesin-pengisi-masih-tepat",
+    "href": "chapters/bab-2.html#ilustrasi-apakah-mesin-pengisi-masih-tepat",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "3.1 Ilustrasi: Apakah Mesin Pengisi Masih Tepat?",
+    "text": "3.1 Ilustrasi: Apakah Mesin Pengisi Masih Tepat?\nMelanjutkan latihan Pertemuan 9: mesin kopi bubuk seharusnya mengisi rata-rata 250 gram dengan sigma = 6 gram. Sampel 36 kemasan menghasilkan rata-rata 247,6 gram. Apakah mesin perlu dikalibrasi, atau selisih 2,4 gram itu sekadar kebetulan sampling?\nJika mesin benar (mu = 250), maka menurut CLT rata-rata sampel berdistribusi normal dengan rata-rata 250 dan standard error 6/sqrt(36) = 1. Kita lihat seberapa jauh 247,6 dari distribusi tersebut.\n\nmu0 &lt;- 250\nsigma &lt;- 6\nn &lt;- 36\nxbar &lt;- 247.6\nse &lt;- sigma / sqrt(n)\n\nset.seed(10)\nxbar_jika_H0 &lt;- replicate(100000, mean(rnorm(n, mu0, sigma)))\n\nhist(xbar_jika_H0, breaks = 60, col = \"#c6dbef\", border = \"white\",\n     freq = FALSE,\n     main = \"Distribusi x-bar JIKA mesin bekerja benar (mu = 250)\",\n     xlab = \"Rata-rata 36 kemasan (gram)\")\nabline(v = c(xbar, 2 * mu0 - xbar),\n       col = \"firebrick\", lwd = 2, lty = c(1, 2))\n\n\n\n\n\n\n\nmean(abs(xbar_jika_H0 - mu0) &gt;= abs(xbar - mu0))\n\n[1] 0.01579\n\n\nJika mesin benar, rata-rata yang meleset 2,4 gram atau lebih (ke arah mana pun) hanya terjadi sekitar 1,6% dari waktu. Angka inilah yang disebut p-value. Karena sangat jarang, kita punya alasan kuat untuk meragukan bahwa mesin bekerja benar.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#hipotesis-nol-dan-alternatif",
+    "href": "chapters/bab-2.html#hipotesis-nol-dan-alternatif",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "4.1 Hipotesis Nol dan Alternatif",
+    "text": "4.1 Hipotesis Nol dan Alternatif\n\n\n\n\n\n\n\n\nBagian\nHipotesis Nol (H0)\nHipotesis Alternatif (H1 atau Ha)\n\n\n\n\nIsi\n“Tidak ada efek, perbedaan, atau perubahan”; status quo\nKlaim yang ingin dibuktikan peneliti\n\n\nTanda\nSelalu memuat kesamaan: =, &lt;=, atau &gt;=\n!=, &gt;, atau &lt;\n\n\nPosisi dalam uji\nDiasumsikan benar selama perhitungan\nDiterima hanya jika bukti kuat\n\n\n\nAturan penting: hipotesis selalu dinyatakan tentang parameter populasi (mu, p, sigma), bukan statistik sampel. Menulis H0: x-bar = 250 adalah keliru, karena x-bar sudah kita ketahui.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#tiga-bentuk-hipotesis",
+    "href": "chapters/bab-2.html#tiga-bentuk-hipotesis",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "4.2 Tiga Bentuk Hipotesis",
+    "text": "4.2 Tiga Bentuk Hipotesis\n\n\n\n\n\n\n\n\n\n\nBentuk\nH0\nH1\nDaerah penolakan\nContoh pertanyaan\n\n\n\n\nDua arah\nmu = mu0\nmu != mu0\nKedua ekor\nApakah rata-rata pengisian berbeda dari 250 g?\n\n\nSatu arah kanan\nmu &lt;= mu0\nmu &gt; mu0\nEkor kanan\nApakah rata-rata TSS melebihi baku mutu?\n\n\nSatu arah kiri\nmu &gt;= mu0\nmu &lt; mu0\nEkor kiri\nApakah umur baterai kurang dari klaim 20 jam?",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#menerjemahkan-kalimat-menjadi-hipotesis",
+    "href": "chapters/bab-2.html#menerjemahkan-kalimat-menjadi-hipotesis",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "4.3 Menerjemahkan Kalimat Menjadi Hipotesis",
+    "text": "4.3 Menerjemahkan Kalimat Menjadi Hipotesis\n\n\n\nKata kunci dalam klaim\nTanda di H1\n\n\n\n\nBerbeda, berubah, tidak sama\n!=\n\n\nLebih dari, meningkat, melebihi, lebih baik\n&gt;\n\n\nKurang dari, menurun, lebih rendah, lebih cepat (waktu)\n&lt;\n\n\n\nTentukan arah sebelum melihat data. Memilih uji satu arah setelah melihat arah selisih pada data adalah kecurangan: p-value menjadi separuhnya secara tidak sah. Jika ragu, gunakan uji dua arah.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#tingkat-signifikansi-alpha",
+    "href": "chapters/bab-2.html#tingkat-signifikansi-alpha",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "5.1 Tingkat Signifikansi (alpha)",
+    "text": "5.1 Tingkat Signifikansi (alpha)\nalpha adalah batas peluang kesalahan Tipe I yang bersedia kita tanggung – peluang menolak H0 padahal H0 benar. Nilai yang umum: 0,05; 0,01; atau 0,10. alpha ditetapkan sebelum data dianalisis, berdasarkan seberapa mahal akibat kesalahan Tipe I.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#statistik-uji",
+    "href": "chapters/bab-2.html#statistik-uji",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "5.2 Statistik Uji",
+    "text": "5.2 Statistik Uji\nStatistik uji mengukur seberapa jauh estimasi sampel dari nilai H0, dalam satuan standard error:\n[ z = ]\n\nz_hitung &lt;- (xbar - mu0) / se\nz_hitung\n\n[1] -2.4\n\n\nRata-rata sampel berada 2,4 standard error di bawah nilai yang diklaim.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#nilai-kritis-dan-daerah-penolakan",
+    "href": "chapters/bab-2.html#nilai-kritis-dan-daerah-penolakan",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "5.3 Nilai Kritis dan Daerah Penolakan",
+    "text": "5.3 Nilai Kritis dan Daerah Penolakan\nNilai kritis adalah batas yang memisahkan daerah “tidak mengejutkan” dan daerah penolakan, ditentukan oleh alpha dan arah uji.\n\nalpha &lt;- 0.05\nc(Dua_arah = qnorm(1 - alpha / 2),\n  Kanan = qnorm(1 - alpha),\n  Kiri = qnorm(alpha))\n\n Dua_arah     Kanan      Kiri \n 1.959964  1.644854 -1.644854 \n\n\n\ngambar_daerah &lt;- function(arah, judul, alpha = 0.05) {\n  x &lt;- seq(-4, 4, length.out = 400)\n  plot(x, dnorm(x), type = \"l\", lwd = 2,\n       main = judul, xlab = \"z\", ylab = \"\", yaxt = \"n\")\n\n  arsir &lt;- function(a, b) {\n    xs &lt;- seq(a, b, length.out = 100)\n    polygon(c(a, xs, b), c(0, dnorm(xs), 0),\n            col = rgb(0.8, 0.2, 0.2, 0.5), border = NA)\n  }\n\n  if (arah == \"dua\") {\n    k &lt;- qnorm(1 - alpha / 2)\n    arsir(-4, -k)\n    arsir(k, 4)\n  }\n  if (arah == \"kanan\") {\n    k &lt;- qnorm(1 - alpha)\n    arsir(k, 4)\n  }\n  if (arah == \"kiri\") {\n    k &lt;- qnorm(alpha)\n    arsir(-4, k)\n  }\n}\n\npar(mfrow = c(1, 3))\ngambar_daerah(\"dua\", \"Dua arah (1,96)\")\ngambar_daerah(\"kanan\", \"Kanan (1,645)\")\ngambar_daerah(\"kiri\", \"Kiri (-1,645)\")\n\n\n\n\n\n\n\npar(mfrow = c(1, 1))\n\nDaerah merah adalah daerah penolakan, luasnya alpha = 0,05. Pada uji dua arah, alpha dibagi dua ke kedua ekor.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#p-value",
+    "href": "chapters/bab-2.html#p-value",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "5.4 P-Value",
+    "text": "5.4 P-Value\nP-value adalah peluang memperoleh statistik uji seekstrem atau lebih ekstrem daripada yang teramati, dengan asumsi H0 benar.\n\n\n\nArah uji\nP-value\n\n\n\n\nDua arah\n2 x P(Z &gt;= abs(z))\n\n\nKanan\nP(Z &gt;= z)\n\n\nKiri\nP(Z &lt;= z)\n\n\n\n\np_dua &lt;- 2 * (1 - pnorm(abs(z_hitung)))\np_dua\n\n[1] 0.01639507\n\n\n\nx &lt;- seq(-4, 4, length.out = 400)\nplot(x, dnorm(x), type = \"l\", lwd = 2,\n     xlab = \"z\", ylab = \"\", yaxt = \"n\",\n     main = paste0(\"P-value dua arah = luas kedua ekor = \",\n                   round(p_dua, 4)))\n\nfor (bts in list(c(-4, -abs(z_hitung)), c(abs(z_hitung), 4))) {\n  xs &lt;- seq(bts[1], bts[2], length.out = 100)\n  polygon(c(bts[1], xs, bts[2]),\n          c(0, dnorm(xs), 0),\n          col = rgb(0.2, 0.4, 0.8, 0.5), border = NA)\n}\nabline(v = c(-1.96, 1.96), lty = 2, col = \"firebrick\")\ntext(z_hitung, 0.12, labels = paste0(\"z = \", z_hitung), pos = 2)",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#keputusan-dua-pendekatan-yang-setara",
+    "href": "chapters/bab-2.html#keputusan-dua-pendekatan-yang-setara",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "5.5 Keputusan: Dua Pendekatan yang Setara",
+    "text": "5.5 Keputusan: Dua Pendekatan yang Setara\n\n\n\n\n\n\n\n\nPendekatan\nTolak H0 jika\nContoh mesin kopi\n\n\n\n\nNilai kritis\nStatistik uji jatuh di daerah penolakan\nabs(z) = 2,4 &gt; 1,96, maka tolak\n\n\nP-value\np-value &lt;= alpha\n0,0164 &lt;= 0,05, maka tolak\n\n\n\nKedua pendekatan selalu memberi keputusan yang sama. Pendekatan p-value lebih informatif karena menunjukkan seberapa kuat buktinya, bukan sekadar lolos atau tidak.\n\n\n\nP-value\nKekuatan bukti melawan H0 (pedoman kasar)\n\n\n\n\n&gt; 0,10\nLemah/tidak ada\n\n\n0,05–0,10\nLemah–sedang\n\n\n0,01–0,05\nCukup kuat\n\n\n&lt; 0,01\nSangat kuat\n\n\n\n“Gagal menolak H0” tidak sama dengan “H0 benar”. Sama seperti “tidak terbukti bersalah” tidak berarti “terbukti tidak bersalah”. Bisa jadi efeknya memang ada tetapi sampel kita terlalu kecil untuk mendeteksinya.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#contoh-1-dua-arah-mesin-pengisi-kopi",
+    "href": "chapters/bab-2.html#contoh-1-dua-arah-mesin-pengisi-kopi",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "6.1 Contoh 1 (Dua Arah): Mesin Pengisi Kopi",
+    "text": "6.1 Contoh 1 (Dua Arah): Mesin Pengisi Kopi\n\nH0: mu = 250 gram (mesin tepat); H1: mu != 250 gram (mesin perlu dikalibrasi).\nalpha = 0,05.\nsigma diketahui (6 g), n = 36, uji z: z = (247,6 - 250)/1 = -2,4.\n\n\nuji_z(xbar = 247.6, mu0 = 250, sigma = 6,\n      n = 36, arah = \"dua\")\n\n     z z_kritis p_value keputusan\n1 -2.4     1.96  0.0164  Tolak H0\n\n\n\nabs(z) = 2,4 &gt; 1,96 dan p-value sekitar 0,016 &lt; 0,05, sehingga tolak H0.\nKesimpulan: pada taraf signifikansi 5%, terdapat bukti yang cukup bahwa rata-rata pengisian mesin berbeda dari 250 gram (data menunjukkan cenderung kurang). Mesin sebaiknya diperiksa dan dikalibrasi.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#contoh-2-satu-arah-kanan-klaim-waktu-pengiriman",
+    "href": "chapters/bab-2.html#contoh-2-satu-arah-kanan-klaim-waktu-pengiriman",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "6.2 Contoh 2 (Satu Arah Kanan): Klaim Waktu Pengiriman",
+    "text": "6.2 Contoh 2 (Satu Arah Kanan): Klaim Waktu Pengiriman\nSebuah layanan logistik mengklaim rata-rata waktu pengirimannya paling lama 48 jam. Asosiasi konsumen curiga waktunya lebih lama. Data historis menunjukkan sigma = 10 jam. Sampel 50 pengiriman menghasilkan rata-rata 50,1 jam.\n\nH0: mu &lt;= 48 (klaim benar); H1: mu &gt; 48 (klaim tidak benar – lebih lama).\nalpha = 0,05.\n\n\nuji_z(xbar = 50.1, mu0 = 48, sigma = 10,\n      n = 50, arah = \"kanan\")\n\n       z z_kritis p_value        keputusan\n1 1.4849   1.6449 0.06878 Gagal menolak H0\n\n\nKesimpulan: p-value sekitar 0,069 &gt; 0,05, sehingga gagal menolak H0. Pada taraf 5%, bukti belum cukup untuk menyatakan rata-rata waktu pengiriman melebihi 48 jam. Ini tidak membuktikan klaim perusahaan benar; dengan p-value 0,07, ada indikasi lemah yang layak ditindaklanjuti dengan sampel lebih besar.\nPerhatikan: jika asosiasi konsumen memakai uji dua arah, p-value-nya menjadi dua kali lipat (sekitar 0,14). Arah uji harus ditentukan dari pertanyaan penelitian sebelum melihat data.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#tabel-keputusan",
+    "href": "chapters/bab-2.html#tabel-keputusan",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "8.1 Tabel Keputusan",
+    "text": "8.1 Tabel Keputusan\n\n\n\n\n\n\n\n\nKeputusan\nH0 benar\nH0 salah\n\n\n\n\nTolak H0\nKesalahan Tipe I (false positive), peluang = alpha\nKeputusan benar, peluang = power = 1 - beta\n\n\nGagal menolak H0\nKeputusan benar, peluang = 1 - alpha\nKesalahan Tipe II (false negative), peluang = beta\n\n\n\n\n\n\n\n\n\n\n\nKonteks\nKesalahan Tipe I\nKesalahan Tipe II\n\n\n\n\nMesin pengisi (H0: mesin tepat)\nMenghentikan produksi untuk kalibrasi padahal mesin baik\nMesin terus mengisi kurang; konsumen dirugikan\n\n\nTes penyakit (H0: sehat)\nOrang sehat didiagnosis sakit\nOrang sakit tidak terdeteksi\n\n\nFilter spam (H0: bukan spam)\nEmail penting masuk folder spam\nSpam lolos ke kotak masuk\n\n\nUji A/B (H0: desain baru tidak lebih baik)\nMeluncurkan desain yang sebenarnya tidak lebih baik\nMelewatkan desain yang sebenarnya lebih baik",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#simulasi-kesalahan-tipe-i-terjadi-sekitar-alpha-dari-waktu",
+    "href": "chapters/bab-2.html#simulasi-kesalahan-tipe-i-terjadi-sekitar-alpha-dari-waktu",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "8.2 Simulasi: Kesalahan Tipe I Terjadi Sekitar alpha dari Waktu",
+    "text": "8.2 Simulasi: Kesalahan Tipe I Terjadi Sekitar alpha dari Waktu\nJika mesin benar-benar tepat (mu = 250) dan kita menguji 10.000 sampel berbeda, berapa kali kita keliru menolak H0?\n\nset.seed(101)\np_values_H0 &lt;- replicate(10000, {\n  x &lt;- rnorm(36, mean = 250, sd = 6)\n  z &lt;- (mean(x) - 250) / (6 / 6)\n  2 * (1 - pnorm(abs(z)))\n})\n\nmean(p_values_H0 &lt;= 0.05)\n\n[1] 0.0482\n\nhist(p_values_H0, breaks = 20, col = \"#c6dbef\",\n     border = \"white\",\n     main = \"Distribusi p-value ketika H0 BENAR: seragam\",\n     xlab = \"p-value\", ylab = \"Frekuensi\")\nabline(v = 0.05, col = \"firebrick\", lwd = 2)\n\n\n\n\n\n\n\n\nKetika H0 benar, p-value tersebar merata antara 0 dan 1; sekitar 5% di antaranya jatuh di bawah 0,05 murni karena kebetulan. Itulah makna alpha.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#simulasi-kesalahan-tipe-ii-dan-power",
+    "href": "chapters/bab-2.html#simulasi-kesalahan-tipe-ii-dan-power",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "8.3 Simulasi: Kesalahan Tipe II dan Power",
+    "text": "8.3 Simulasi: Kesalahan Tipe II dan Power\nSekarang anggap mesin benar-benar mengisi rata-rata 248 gram (H0 salah). Seberapa sering uji kita mendeteksinya?\n\npower_sim &lt;- function(mu_benar, n, alpha = 0.05, B = 5000) {\n  mean(replicate(B, {\n    z &lt;- (mean(rnorm(n, mu_benar, 6)) - 250) / (6 / sqrt(n))\n    2 * (1 - pnorm(abs(z))) &lt;= alpha\n  }))\n}\n\npower_teori &lt;- function(mu_benar, n, alpha = 0.05) {\n  k &lt;- qnorm(1 - alpha / 2)\n  d &lt;- (mu_benar - 250) / (6 / sqrt(n))\n  pnorm(-k - d) + 1 - pnorm(k - d)\n}\n\nset.seed(102)\nc(\n  Power_simulasi = power_sim(248, 36),\n  Power_teori = round(power_teori(248, 36), 4),\n  Beta_teori = round(1 - power_teori(248, 36), 4)\n)\n\nPower_simulasi    Power_teori     Beta_teori \n        0.5078         0.5160         0.4840 \n\n\nDengan n = 36, uji hanya mendeteksi selisih 2 gram sekitar 52% dari waktu; sekitar 48% dari waktu mesin yang salah setel lolos (kesalahan Tipe II).",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#kurva-power-faktor-yang-memengaruhi",
+    "href": "chapters/bab-2.html#kurva-power-faktor-yang-memengaruhi",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "8.4 Kurva Power: Faktor yang Memengaruhi",
+    "text": "8.4 Kurva Power: Faktor yang Memengaruhi\n\nmu_seq &lt;- seq(245, 255, by = 0.05)\n\nplot(mu_seq, power_teori(mu_seq, 36),\n     type = \"l\", lwd = 2, col = \"#4C72B0\",\n     ylim = c(0, 1),\n     xlab = \"Rata-rata pengisian sebenarnya (gram)\",\n     ylab = \"Power = P(tolak H0)\",\n     main = \"Kurva Power Uji Dua Arah (H0: mu = 250)\")\n\nlines(mu_seq, power_teori(mu_seq, 100),\n      lwd = 2, col = \"#DD8452\")\nlines(mu_seq, power_teori(mu_seq, 36, alpha = 0.01),\n      lwd = 2, lty = 2, col = \"#4C72B0\")\nabline(h = c(0.05, 0.8), lty = 3, col = \"grey50\")\n\nlegend(\"top\", bty = \"n\", lwd = 2,\n       lty = c(1, 1, 2),\n       col = c(\"#4C72B0\", \"#DD8452\", \"#4C72B0\"),\n       cex = 0.8,\n       legend = c(\"n = 36, alpha = 0,05\",\n                  \"n = 100, alpha = 0,05\",\n                  \"n = 36, alpha = 0,01\"))\n\n\n\n\n\n\n\n\n\n\n\nFaktor\nJika dinaikkan\nPower\n\n\n\n\nBesar efek sebenarnya (abs(mu - mu0))\nSelisih makin besar\nNaik\n\n\nUkuran sampel n\nSE mengecil\nNaik\n\n\nalpha\nDaerah penolakan melebar\nNaik (tetapi risiko Tipe I naik)\n\n\nVariabilitas sigma\nSE membesar\nTurun\n\n\n\nTepat di mu = 250 (saat H0 benar), kurva menyentuh 0,05 = alpha. Trade-off: memperkecil alpha (garis putus-putus) mengurangi kesalahan Tipe I tetapi menurunkan power (menambah kesalahan Tipe II). Satu-satunya cara mengurangi keduanya sekaligus adalah memperbesar sampel.\nKonvensi yang umum dipakai: rancang studi agar power minimal 0,80 untuk efek terkecil yang dianggap penting.\n\nn_power &lt;- function(delta, sigma, alpha = 0.05, power = 0.80) {\n  ceiling(((qnorm(1 - alpha / 2) + qnorm(power)) *\n             sigma / delta)^2)\n}\n\nn_power(delta = 2, sigma = 6)\n\n[1] 71",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#signifikansi-statistik-vs-signifikansi-praktis",
+    "href": "chapters/bab-2.html#signifikansi-statistik-vs-signifikansi-praktis",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "9.1 Signifikansi Statistik vs Signifikansi Praktis",
+    "text": "9.1 Signifikansi Statistik vs Signifikansi Praktis\nDengan sampel sangat besar, selisih yang sangat kecil pun menjadi “signifikan secara statistik”.\n\nhasil_perbandingan &lt;- rbind(\n  \"n = 36\" = uji_z(xbar = 249.8, mu0 = 250,\n                   sigma = 6, n = 36),\n  \"n = 100.000\" = uji_z(xbar = 249.8, mu0 = 250,\n                         sigma = 6, n = 100000)\n)\nknitr::kable(hasil_perbandingan,\n             caption = \"Selisih 0,2 gram: tidak signifikan vs sangat signifikan\")\n\n\nSelisih 0,2 gram: tidak signifikan vs sangat signifikan\n\n\n\nz\nz_kritis\np_value\nkeputusan\n\n\n\n\nn = 36\n-0.2000\n1.96\n0.8415\nGagal menolak H0\n\n\nn = 100.000\n-10.5409\n1.96\n0.0000\nTolak H0\n\n\n\n\n\nSelisih 0,2 gram per kemasan (0,08%) kemungkinan tidak penting secara praktis, meskipun signifikan secara statistik pada n = 100.000. Karena itu, selalu laporkan besar efek (selisih dan selang kepercayaannya), bukan hanya p-value.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#miskonsepsi-tentang-p-value",
+    "href": "chapters/bab-2.html#miskonsepsi-tentang-p-value",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "9.2 Miskonsepsi tentang P-Value",
+    "text": "9.2 Miskonsepsi tentang P-Value\n\n\n\n\n\n\n\n\nPernyataan\nBenar/Salah\nPenjelasan\n\n\n\n\n“p = 0,016 berarti peluang H0 benar adalah 1,6%.”\nSalah\nP-value dihitung dengan asumsi H0 benar; ia bukan peluang H0 benar\n\n\n“p = 0,016 berarti peluang hasil ini terjadi karena kebetulan adalah 1,6%.”\nSalah\nSama dengan di atas, dengan kata-kata berbeda\n\n\n“p &gt; 0,05 membuktikan tidak ada efek.”\nSalah\nBisa jadi power rendah (sampel kecil)\n\n\n“p yang lebih kecil berarti efeknya lebih besar.”\nSalah\nP-value dipengaruhi besar efek dan ukuran sampel\n\n\n“p = 0,049 dan p = 0,051 memberi bukti yang sangat berbeda.”\nSalah\nKeduanya menunjukkan kekuatan bukti yang hampir sama\n\n\n“Jika H0 benar, p-value kurang dari 0,05 terjadi sekitar 5% dari waktu.”\nBenar\nInilah makna alpha",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#bahaya-uji-berganda-p-hacking",
+    "href": "chapters/bab-2.html#bahaya-uji-berganda-p-hacking",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "9.3 Bahaya Uji Berganda (P-Hacking)",
+    "text": "9.3 Bahaya Uji Berganda (P-Hacking)\nJika kita menguji banyak hipotesis sekaligus – atau mencoba banyak cara analisis sampai ada yang “signifikan” – peluang setidaknya satu kesalahan Tipe I melonjak.\n\nk &lt;- c(1, 5, 10, 20, 50)\ndata.frame(\n  Banyak_uji = k,\n  P_minimal_satu_false_positive =\n    round(1 - (1 - 0.05)^k, 3)\n)\n\n  Banyak_uji P_minimal_satu_false_positive\n1          1                         0.050\n2          5                         0.226\n3         10                         0.401\n4         20                         0.642\n5         50                         0.923\n\nset.seed(103)\n# 20 \"fitur\" acak tanpa hubungan apa pun dengan target, masing-masing diuji\np20 &lt;- replicate(20, {\n  x &lt;- rnorm(30, 0, 1)\n  2 * (1 - pnorm(abs(mean(x) / (1 / sqrt(30)))))\n})\n\nsum(p20 &lt;= 0.05)\n\n[1] 1\n\nsum(p20 &lt;= 0.05 / 20)\n\n[1] 0\n\np.adjust(sort(p20)[1:3], method = \"bonferroni\", n = 20)\n\n[1] 0.766256 1.000000 1.000000\n\n\nDengan 20 uji independen, peluang setidaknya satu hasil “signifikan” padahal semua H0 benar adalah sekitar 64%. Solusi sederhana adalah koreksi Bonferroni: pakai alpha/k untuk setiap uji (misalnya 0,05/20 = 0,0025), atau tetapkan satu hipotesis utama sebelum melihat data.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#langkah-1-merumuskan-hipotesis-siapa-yang-menanggung-beban-pembuktian",
+    "href": "chapters/bab-2.html#langkah-1-merumuskan-hipotesis-siapa-yang-menanggung-beban-pembuktian",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "10.1 Langkah 1: Merumuskan Hipotesis – Siapa yang Menanggung Beban Pembuktian?",
+    "text": "10.1 Langkah 1: Merumuskan Hipotesis – Siapa yang Menanggung Beban Pembuktian?\nAda dua cara merumuskan hipotesis, dan pilihannya bukan sekadar teknis:\n\n\n\n\n\n\n\n\n\nRumusan\nH0\nH1\nArtinya\n\n\n\n\nA (praduga patuh)\nmu &lt;= 50\nmu &gt; 50\nPerusahaan dianggap patuh sampai ada bukti kuat melanggar\n\n\nB (praduga melanggar)\nmu &gt;= 50\nmu &lt; 50\nPerusahaan harus membuktikan dirinya patuh",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#langkah-24-menjalankan-kedua-rumusan",
+    "href": "chapters/bab-2.html#langkah-24-menjalankan-kedua-rumusan",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "10.2 Langkah 2–4: Menjalankan Kedua Rumusan",
+    "text": "10.2 Langkah 2–4: Menjalankan Kedua Rumusan\n\nhasil_tss &lt;- rbind(\n  \"A: H1 mu &gt; 50 (melanggar)\" =\n    uji_z(mean(tss), 50, sigma = 12, n = 30, arah = \"kanan\"),\n  \"B: H1 mu &lt; 50 (patuh)\" =\n    uji_z(mean(tss), 50, sigma = 12, n = 30, arah = \"kiri\")\n)\nknitr::kable(hasil_tss,\n             caption = \"Data yang sama, dua rumusan hipotesis\")\n\n\nData yang sama, dua rumusan hipotesis\n\n\n\n\n\n\n\n\n\n\nz\nz_kritis\np_value\nkeputusan\n\n\n\n\nA: H1 mu &gt; 50 (melanggar)\n1.4286\n1.6449\n0.07655\nGagal menolak H0\n\n\nB: H1 mu &lt; 50 (patuh)\n1.4286\n-1.6449\n0.92340\nGagal menolak H0",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#langkah-5-konsekuensi-kesalahan",
+    "href": "chapters/bab-2.html#langkah-5-konsekuensi-kesalahan",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "10.3 Langkah 5: Konsekuensi Kesalahan",
+    "text": "10.3 Langkah 5: Konsekuensi Kesalahan\n\n\n\n\n\n\n\n\nRumusan\nKesalahan Tipe I\nKesalahan Tipe II\n\n\n\n\nA\nPerusahaan patuh dinyatakan melanggar (sanksi tidak adil)\nPelanggaran lolos (lingkungan dirugikan)\n\n\nB\nPerusahaan melanggar dinyatakan patuh (lingkungan dirugikan)\nPerusahaan patuh gagal membuktikan kepatuhannya\n\n\n\n\n# Power rumusan A untuk mendeteksi pelanggaran nyata sebesar 5 mg/L (mu = 55)\npower_kanan &lt;- function(mu_benar, mu0, sigma, n, alpha = 0.05) {\n  1 - pnorm(qnorm(1 - alpha) -\n             (mu_benar - mu0) / (sigma / sqrt(n)))\n}\n\nround(c(\n  Power_n30 = power_kanan(55, 50, 12, 30),\n  Power_n60 = power_kanan(55, 50, 12, 60)\n), 3)\n\nPower_n30 Power_n60 \n    0.738     0.943",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#pertanyaan-diskusi-dan-jawaban",
+    "href": "chapters/bab-2.html#pertanyaan-diskusi-dan-jawaban",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "10.4 Pertanyaan Diskusi dan Jawaban",
+    "text": "10.4 Pertanyaan Diskusi dan Jawaban\n1. Apa kesimpulan rumusan A?\nP-value = 0,0766. Pada taraf 5% bukti belum cukup untuk menyatakan rata-rata TSS melebihi 50 mg/L, meskipun rata-rata sampel di atas baku mutu.\n2. Mengapa rumusan B lebih “protektif” terhadap lingkungan?\nPada rumusan B, kesalahan yang dikendalikan ketat (alpha = 5%) adalah menyatakan patuh padahal melanggar. Beban pembuktian ada pada perusahaan: rata-rata sampel harus cukup jauh di bawah 50 mg/L agar dinyatakan patuh. Pada data ini, rumusan B jelas gagal membuktikan kepatuhan.\n3. Mengapa power penting bagi regulator?\nDengan rumusan A dan n = 30, pelanggaran nyata sebesar 5 mg/L hanya terdeteksi sekitar 74% dari waktu. Sisanya lolos. Menambah sampel menjadi 60 menaikkan power menjadi sekitar 94%. Keputusan jumlah sampel pemantauan adalah keputusan tentang seberapa sering pelanggaran boleh lolos.\n4. Apa pelajaran umumnya?\nRumusan H0 menentukan siapa yang diuntungkan oleh keraguan. Pilihan itu harus didasarkan pada konsekuensi kesalahan di dunia nyata, ditetapkan sebelum data dilihat, dan dilaporkan secara terbuka.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#latihan-utama-umur-baterai-ponsel",
+    "href": "chapters/bab-2.html#latihan-utama-umur-baterai-ponsel",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "11.1 Latihan Utama: Umur Baterai Ponsel",
+    "text": "11.1 Latihan Utama: Umur Baterai Ponsel\nKonteks: produsen mengklaim baterai ponselnya bertahan rata-rata 20 jam pemakaian normal. Lembaga konsumen menguji 40 unit. Dari spesifikasi pengujian standar, sigma = 2,5 jam.\n\nset.seed(3)\numur &lt;- round(rnorm(40, mean = 19.3, sd = 2.5), 1)\nround(c(n = length(umur), Mean = mean(umur), SD = sd(umur)), 3)\n\n     n   Mean     SD \n40.000 19.160  2.086 \n\n\n\n11.1.1 Tugas 1: Rumuskan hipotesis\nLembaga konsumen curiga umur baterai kurang dari yang diklaim.\nJawaban: H0: mu &gt;= 20 jam (klaim benar); H1: mu &lt; 20 jam (klaim berlebihan). Uji satu arah kiri.\n\n\n11.1.2 Tugas 2: Hitung statistik uji, nilai kritis, dan p-value (alpha = 0,05)\n\nhasil_lat &lt;- uji_z(mean(umur), mu0 = 20, sigma = 2.5,\n                   n = 40, arah = \"kiri\")\nhasil_lat\n\n        z z_kritis p_value keputusan\n1 -2.1251  -1.6449 0.01679  Tolak H0\n\n\n\n\n11.1.3 Tugas 3: Ambil keputusan dan tuliskan kesimpulan dalam konteks\nJawaban: statistik uji z = -2,1251 dengan p-value 0,01679. Karena p-value kurang dari 0,05, H0 ditolak: terdapat bukti yang cukup bahwa rata-rata umur baterai kurang dari 20 jam seperti yang diklaim.\n\n\n11.1.4 Tugas 4: Bagaimana keputusannya jika alpha = 0,01?\n\nuji_z(mean(umur), mu0 = 20, sigma = 2.5,\n      n = 40, arah = \"kiri\", alpha = 0.01)\n\n        z z_kritis p_value        keputusan\n1 -2.1251  -2.3263 0.01679 Gagal menolak H0\n\n\nJawaban: pada alpha = 0,01 nilai kritisnya -2,326, sehingga keputusannya menjadi gagal menolak H0. Keputusan dapat berubah menurut alpha – itulah sebabnya alpha harus ditetapkan sebelum melihat data, dan p-value sebaiknya dilaporkan apa adanya agar pembaca dapat menilai sendiri kekuatan buktinya.\n\n\n11.1.5 Tugas 5: Jelaskan kesalahan Tipe I dan II dalam konteks ini\nJawaban: Tipe I – lembaga menyatakan klaim produsen berlebihan padahal baterai sebenarnya bertahan rata-rata 20 jam (merugikan reputasi produsen). Tipe II – lembaga menyatakan tidak ada bukti klaim berlebihan padahal baterai sebenarnya bertahan kurang dari 20 jam (merugikan konsumen).\n\n\n11.1.6 Tugas 6 (Tantangan): Power dan ukuran sampel\nHitung power uji ini untuk mendeteksi umur sebenarnya 19 jam, lalu tentukan n agar power-nya 90%.\n\npower_kiri &lt;- function(mu_benar, mu0, sigma, n, alpha = 0.05) {\n  pnorm(qnorm(alpha) -\n          (mu_benar - mu0) / (sigma / sqrt(n)))\n}\n\nround(power_kiri(19, 20, 2.5, 40), 3)\n\n[1] 0.812\n\nceiling(((qnorm(0.95) + qnorm(0.90)) * 2.5 / 1)^2)\n\n[1] 54\n\n\nJawaban: dengan 40 unit, selisih 1 jam terdeteksi sekitar 81% dari waktu. Untuk power 90% dibutuhkan sekitar 54 unit.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bab-2.html#latihan-tambahan-self-check",
+    "href": "chapters/bab-2.html#latihan-tambahan-self-check",
+    "title": "2  Praktikum: Konsep dan Uji Hipotesis",
+    "section": "11.2 Latihan Tambahan (Self-Check)",
+    "text": "11.2 Latihan Tambahan (Self-Check)\nKerjakan soal-soal berikut secara mandiri sebelum melihat kunci jawaban pada komentar kode.\nSoal A. Tuliskan H0 dan H1:\n\nApakah rata-rata waktu respons server berubah dari 200 ms setelah pembaruan?\nApakah pelatihan menaikkan rata-rata skor tes di atas 70?\nApakah rata-rata kadar gula minuman kurang dari 10 g seperti label?\n\n\n# Kunci jawaban:\n# (1) H0: mu = 200 vs H1: mu != 200 (dua arah)\n# (2) H0: mu &lt;= 70 vs H1: mu &gt; 70 (kanan)\n# (3) Jika pemeriksa ingin membuktikan label benar:\n#     H0: mu &gt;= 10 vs H1: mu &lt; 10 (kiri).\n#     Jika pemeriksa curiga kadar gula melebihi label:\n#     H0: mu &lt;= 10 vs H1: mu &gt; 10 (kanan).\n#     Rumusan bergantung pada klaim yang ingin dibuktikan.\n\nSoal B. Uji dua arah menghasilkan z = 1,80. Hitung p-value dan keputusan pada alpha = 0,05 dan 0,10. Bagaimana jika ujinya satu arah kanan?\n\n# Kunci jawaban:\n2 * (1 - pnorm(1.80))  # 0.0719 -&gt; gagal tolak (0.05), tolak (0.10)\n\n[1] 0.07186064\n\n1 - pnorm(1.80)        # 0.0359 -&gt; tolak pada 0.05 jika arah kanan\n\n[1] 0.03593032\n\n                         # ditetapkan SEBELUM melihat data\n\nSoal C. Seorang analis melaporkan: “p-value = 0,23, jadi terbukti kampanye iklan tidak berpengaruh terhadap penjualan.” Kritik pernyataan ini.\n\n# Kunci jawaban:\n# \"Gagal menolak H0\" bukan bukti H0 benar. P-value 0,23 hanya berarti data\n# tidak memberi bukti yang cukup untuk menyatakan ada pengaruh.\n# Mungkin pengaruhnya kecil dan power uji rendah (sampel kecil).\n# Laporkan selang kepercayaan besar efek untuk melihat rentang pengaruh\n# yang masih masuk akal.\n\nSoal D. Sebuah tim menguji 15 variasi warna tombol terhadap warna lama, masing-masing dengan alpha = 0,05, dan melaporkan satu variasi yang “signifikan” (p = 0,03). Berapa peluang setidaknya satu hasil signifikan jika sebenarnya tidak ada variasi yang lebih baik? Apakah temuan itu meyakinkan dengan koreksi Bonferroni?\n\n# Kunci jawaban:\n1 - 0.95^15  # sekitar 0.537 -&gt; lebih dari separuh kemungkinan ada temuan palsu\n\n[1] 0.5367088\n\n0.05 / 15    # batas Bonferroni = 0.0033; p = 0.03 &gt; 0.0033,\n\n[1] 0.003333333\n\n             # TIDAK signifikan setelah koreksi",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Praktikum: Konsep dan Uji Hipotesis</span>"
     ]
   },
   {
